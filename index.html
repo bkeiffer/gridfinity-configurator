@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gridfinity Browser Configurator &amp; Instant STL Generator | Mapline Ops</title>
+  <meta name="description" content="Free browser-local Gridfinity 42mm bin and drawer baseplate configurator with interactive 3D preview, Drawer Fit Calculator, and watertight print-ready binary STL export.">
+  <meta property="og:title" content="Gridfinity Browser Configurator &amp; Instant STL Generator — Mapline Ops">
+  <meta property="og:description" content="Configure custom 42mm Gridfinity storage bins and drawer baseplates in your browser with live 3D preview, filament estimates, and instant watertight binary STL download.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23047857'%3E%3Crect width='24' height='24' rx='6'/%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='white'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='white'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='white'/%3E%3Cpath d='M14 17h6M17 14v6' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-hover: #F8FAFC;
+      --ink-primary: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #526071;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --emerald: #047857;
+      --emerald-hover: #065F46;
+      --emerald-tint: #ECFDF5;
+      --emerald-border: #A7F3D0;
+
+      --amber: #D97706;
+      --amber-ink: #92400E;
+      --amber-tint: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      --crimson: #DC2626;
+      --crimson-ink: #B91C1C;
+      --crimson-tint: #FEF2F2;
+      --crimson-border: #FECACA;
+
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --shadow-hover: 0 2px 6px rgba(15, 23, 42, 0.07), 0 10px 24px rgba(15, 23, 42, 0.05);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(ellipse 80% 38% at 50% -12%, rgba(4, 120, 87, 0.08), transparent 70%);
+      background-repeat: no-repeat;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: absolute; left: -9999px; top: 0;
+      background: var(--emerald); color: #FFFFFF;
+      padding: 12px 16px; min-height: 44px; display: inline-flex; align-items: center; border-radius: var(--radius-sm);
+      z-index: 1000; text-decoration: none; font-weight: 600; font-size: 0.875rem;
+    }
+    .skip-link:focus {
+      left: 16px; top: 16px; outline: 2px solid var(--ink-primary); outline-offset: 2px;
+    }
+
+    /* Sticky Frosted Top Bar */
+    .topbar {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--emerald);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.22);
+    }
+    .brand-name { font-weight: 800; font-size: 0.98rem; letter-spacing: -0.02em; color: var(--ink-primary); }
+    .brand-divider { color: var(--border-strong); font-weight: 400; }
+    .brand-product { font-weight: 600; font-size: 0.9rem; color: var(--ink-secondary); }
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--emerald-tint);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Page Shell */
+    .page-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 24px 44px;
+    }
+
+    /* Hero Header */
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-copy { max-width: 720px; }
+    .hero h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.32rem, 2.15vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.16;
+      color: var(--ink-primary);
+    }
+    .hero p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Segmented Mode Control */
+    .mode-switch {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+    .mode-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      min-height: 44px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .mode-btn:hover { color: var(--ink-primary); }
+    .mode-btn[aria-selected="true"] {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-color: var(--border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .mode-btn:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+
+    /* Presets Strip */
+    .presets-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .presets-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+    .preset-chip {
+      appearance: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 44px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .preset-chip:hover {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: var(--emerald-tint);
+    }
+    .preset-chip.active {
+      border-color: var(--emerald);
+      background: var(--emerald-tint);
+      color: var(--emerald);
+    }
+    .preset-chip:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+
+    /* Main 2-Column Workbench */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(350px, 0.88fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Left Column: 3D Preview + Metrics */
+    .preview-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: sticky;
+      top: 70px;
+    }
+    .viewport-card {
+      overflow: hidden;
+    }
+    .viewport-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .view-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .view-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .view-btn:hover { border-color: var(--border-strong); color: var(--ink-primary); background: var(--bg-subtle); }
+    .view-btn.active { background: var(--emerald-tint); border-color: var(--emerald-border); color: var(--emerald); }
+    .view-btn:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+
+    .viewport-right-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .swatch-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 4px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .swatch-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: transparent !important;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .swatch-btn::after {
+      content: "";
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--swatch-bg, #059669);
+      border: 2px solid rgba(255,255,255,0.85);
+      box-shadow: 0 0 0 1px rgba(15,23,42,0.16);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .swatch-btn:hover::after { transform: scale(1.1); }
+    .swatch-btn.active::after { box-shadow: 0 0 0 2px var(--ink-primary); }
+    .swatch-btn:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 304px;
+      background: radial-gradient(circle at 50% 38%, #FFFFFF 0%, #EEF3F8 100%);
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .canvas-stage:active { cursor: grabbing; }
+    #preview-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dim-overlay {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .dim-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--emerald);
+    }
+
+    .zoom-controls {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .zoom-btn {
+      appearance: none;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .zoom-btn:hover { background: var(--bg-surface); border-color: var(--border-strong); }
+    .zoom-btn:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+
+    .orbit-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    /* Live KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Export Action Bar */
+    .export-card {
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .export-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .export-filename {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      word-break: break-all;
+    }
+    .export-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--emerald);
+    }
+    .export-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+    .btn:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+    .btn-primary {
+      background: var(--emerald);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.24);
+    }
+    .btn-primary:hover { background: var(--emerald-hover); box-shadow: 0 4px 12px rgba(4, 120, 87, 0.28); }
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover { background: var(--bg-subtle); border-color: var(--ink-secondary); }
+    .btn-sm {
+      font-size: 0.8rem;
+      padding: 7px 12px;
+      min-height: 40px;
+    }
+
+    /* Right Column: Controls Panel */
+    .controls-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-block:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .control-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .control-label {
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--emerald);
+      background: var(--emerald-tint);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stepper-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .stepper-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .stepper-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .step-btn {
+      appearance: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .step-btn:hover:not(:disabled) { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-tint); }
+    .step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .step-btn:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      min-width: 34px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .pill-select {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .pill-opt {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 6px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .pill-opt:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+    .pill-opt.active {
+      background: var(--emerald-tint);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .pill-opt:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+
+    /* Feature Toggles */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      min-height: 48px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .toggle-row:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+    .toggle-text { display: flex; flex-direction: column; gap: 1px; }
+    .toggle-name { font-size: 0.86rem; font-weight: 600; color: var(--ink-primary); }
+    .toggle-desc { font-size: 0.75rem; color: var(--ink-muted); }
+
+    .switch-input {
+      appearance: none;
+      width: 48px;
+      height: 44px;
+      margin: -10px 0;
+      background: transparent;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .switch-input::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 2px;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      transition: background 0.16s ease;
+    }
+    .switch-input::after {
+      content: "";
+      position: absolute;
+      top: 13px;
+      left: 5px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+      transition: transform 0.16s ease;
+    }
+    .switch-input:checked::before { background: var(--emerald); }
+    .switch-input:checked::after { transform: translateX(20px); }
+    .switch-input:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+
+    /* Drawer Fit Calculator (Baseplate Mode) */
+    .drawer-calc {
+      background: var(--amber-tint);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer-calc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .drawer-calc-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--amber-ink);
+    }
+    .unit-toggle {
+      display: inline-flex;
+      background: #FFFFFF;
+      border: 1px solid var(--amber-border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .unit-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--amber-ink);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      min-height: 32px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .unit-btn.active { background: var(--amber); color: #FFFFFF; }
+    .unit-btn:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+
+    .drawer-inputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-wrap label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--amber-ink);
+    }
+    .num-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .num-input:focus { outline: 2px solid var(--emerald); border-color: var(--emerald); }
+    .drawer-result {
+      font-size: 0.8rem;
+      color: var(--amber-ink);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Pro Early Access Card */
+    .pro-card {
+      margin-top: 28px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F0FDF4 100%);
+      border: 1px solid var(--emerald-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.75fr);
+      gap: 24px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .pro-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--emerald);
+      margin-bottom: 8px;
+    }
+    .pro-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+    .pro-card p {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+    .pro-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+    .pro-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .pro-list svg { color: var(--emerald); flex-shrink: 0; margin-top: 3px; }
+    .pro-cta-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+    .pro-price {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+    .pro-price span {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+    .pro-email-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+    }
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--emerald-tint); border-color: var(--emerald); color: var(--emerald); }
+    .icon-btn:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+
+    /* Footer */
+    footer.site-footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    footer.site-footer p { margin: 0; line-height: 1.55; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 68px;
+      right: 20px;
+      transform: translateY(-10px);
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .workbench { grid-template-columns: 1fr; }
+      .preview-col { position: static; }
+      .pro-card { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .topbar-inner { padding: 10px 14px; }
+      .privacy-pill { font-size: 0.72rem; padding: 5px 10px; }
+      .page-shell { padding: 12px 14px 36px; }
+      .presets-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+      .presets-bar::-webkit-scrollbar { display: none; }
+      .preset-chip { flex-shrink: 0; white-space: nowrap; }
+      .canvas-stage { height: 270px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .export-card { flex-direction: column; align-items: stretch; }
+      .export-actions { width: 100%; }
+      .export-actions .btn { flex: 1 1 auto; }
+      .view-btn { min-height: 44px; padding: 8px 11px; }
+      .zoom-btn { width: 44px; height: 44px; }
+      .stepper-box { padding: 10px 8px; }
+      .stepper-controls { gap: 4px; }
+      .step-btn { width: 44px; min-width: 44px; height: 44px; flex-shrink: 0; }
+      .step-num { min-width: 24px; font-size: 0.96rem; }
+      .swatch-btn { width: 44px; height: 44px; }
+      .swatch-group { gap: 0; padding: 0 2px; }
+      .unit-btn { min-width: 44px; min-height: 44px; }
+      .icon-btn { min-height: 44px; }
+      .pro-card { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-workbench" class="skip-link">Skip to Gridfinity Configurator</a>
+  <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <nav class="topbar" aria-label="Workspace navigation">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 17.5h7"></path>
+            <path d="M17.5 14v7"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Mapline Ops</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-product">Gridfinity Configurator</span>
+      </div>
+      <div class="privacy-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>Private &middot; Runs 100% in your browser &middot; Instant STL</span>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-workbench" class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <h1>Gridfinity 42mm Configurator &amp; Instant STL Generator</h1>
+        <p>Design custom storage bins and open-frame drawer baseplates with live 3D orbit preview, exact millimeter readouts, and watertight binary <code>.stl</code> export &mdash; no CAD software or sign-up required.</p>
+      </div>
+      <div class="mode-switch" role="tablist" aria-label="Part type">
+        <button type="button" class="mode-btn" id="tab-bin" role="tab" aria-selected="true" aria-controls="panel-bin">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+          Storage Bin
+        </button>
+        <button type="button" class="mode-btn" id="tab-baseplate" role="tab" aria-selected="false" aria-controls="panel-baseplate">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+          Drawer Baseplate
+        </button>
+      </div>
+    </header>
+
+    <div class="presets-bar" role="group" aria-label="Quick presets">
+      <span class="presets-label">Presets</span>
+      <button type="button" class="preset-chip" data-preset="screw-cup">1&times;1&times;3U Screw Cup</button>
+      <button type="button" class="preset-chip" data-preset="hex-driver">2&times;1&times;4U Hex Driver Bin</button>
+      <button type="button" class="preset-chip active" data-preset="hardware-tray">3&times;2&times;4U Divided Hardware Tray</button>
+      <button type="button" class="preset-chip" data-preset="desk-baseplate">4&times;3 Desk Drawer Baseplate</button>
+    </div>
+
+    <div class="workbench">
+      <!-- Left: 3D Preview + Metrics + Export -->
+      <div class="preview-col">
+        <section class="card viewport-card" aria-label="Interactive 3D model preview">
+          <div class="viewport-header">
+            <div class="view-pills" role="group" aria-label="Camera presets">
+              <button type="button" class="view-btn active" data-view="iso">Isometric</button>
+              <button type="button" class="view-btn" data-view="top">Top</button>
+              <button type="button" class="view-btn" data-view="front">Front</button>
+              <button type="button" class="view-btn" data-view="bottom">Bottom</button>
+              <button type="button" class="view-btn" id="btn-reset-cam">Reset</button>
+            </div>
+            <div class="viewport-right-tools">
+              <div class="swatch-group" role="group" aria-label="Preview filament color">
+                <button type="button" class="swatch-btn active" data-color="emerald" style="--swatch-bg:#059669;" aria-label="Emerald PLA preview color" title="Emerald PLA"></button>
+                <button type="button" class="swatch-btn" data-color="slate" style="--swatch-bg:#334155;" aria-label="Matte Slate PLA preview color" title="Matte Slate PLA"></button>
+                <button type="button" class="swatch-btn" data-color="amber" style="--swatch-bg:#D97706;" aria-label="Warm Amber PLA preview color" title="Warm Amber PLA"></button>
+                <button type="button" class="swatch-btn" data-color="white" style="--swatch-bg:#CBD5E1;" aria-label="Arctic Gray PLA preview color" title="Arctic Gray PLA"></button>
+              </div>
+              <button type="button" class="view-btn" id="btn-wireframe" aria-pressed="false">Wireframe</button>
+            </div>
+          </div>
+
+          <div class="canvas-stage" id="canvas-stage">
+            <canvas id="preview-canvas" aria-label="3D Gridfinity part preview. Drag to orbit and scroll to zoom."></canvas>
+            <div class="dim-overlay" id="dim-overlay">
+              <span class="dim-dot" aria-hidden="true"></span>
+              <span id="dim-readout">125.5 &times; 83.5 &times; 32.4 mm</span>
+            </div>
+            <div class="orbit-hint">Drag to orbit &middot; Scroll to zoom</div>
+            <div class="zoom-controls" role="group" aria-label="Zoom controls">
+              <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="Zoom out">&minus;</button>
+              <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="kpi-grid" aria-label="Live part specifications">
+          <div class="kpi-card">
+            <div class="kpi-label">Outer Size</div>
+            <div class="kpi-value" id="kpi-dims">125.5 &times; 83.5</div>
+            <div class="kpi-sub" id="kpi-height">32.4 mm tall (4U + lip)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Est. Filament</div>
+            <div class="kpi-value" id="kpi-weight">0.0 g</div>
+            <div class="kpi-sub" id="kpi-volume">0.0 cm&sup3; solid mesh</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Est. Print Time</div>
+            <div class="kpi-value" id="kpi-time">0h 00m</div>
+            <div class="kpi-sub">0.2mm layer &middot; 15% infill</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Mesh Integrity</div>
+            <div class="kpi-value" id="kpi-tris">0 tris</div>
+            <div class="kpi-sub" id="kpi-manifold">Watertight binary STL</div>
+          </div>
+        </section>
+
+        <section class="card export-card" aria-label="Export and share actions">
+          <div class="export-meta">
+            <span class="export-filename" id="export-filename">gridfinity-bin-3x2x4u-3x2div.stl</span>
+            <span class="export-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span id="export-badge-text">42mm standard &middot; 0.5mm bin clearance included</span>
+            </span>
+          </div>
+          <div class="export-actions">
+            <button type="button" class="btn btn-secondary" id="btn-share-link">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+              Copy Share Link
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-export-stl">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Download .STL
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right: Configuration Controls -->
+      <aside class="card controls-card" aria-label="Part parameters">
+        <!-- Storage Bin Controls -->
+        <div id="panel-bin" role="tabpanel" aria-labelledby="tab-bin">
+          <div class="section-block">
+            <h2 class="section-title">Grid Dimensions <span>42mm pitch</span></h2>
+            <div class="stepper-grid">
+              <div class="stepper-box">
+                <div class="stepper-top"><span>Width (X)</span><span id="lbl-bin-x-mm">125.5 mm</span></div>
+                <div class="stepper-controls">
+                  <button type="button" class="step-btn" data-step="x" data-dir="-1" aria-label="Decrease bin width X">&minus;</button>
+                  <span class="step-num" id="val-bin-x">3</span>
+                  <button type="button" class="step-btn" data-step="x" data-dir="1" aria-label="Increase bin width X">+</button>
+                </div>
+              </div>
+              <div class="stepper-box">
+                <div class="stepper-top"><span>Depth (Y)</span><span id="lbl-bin-y-mm">83.5 mm</span></div>
+                <div class="stepper-controls">
+                  <button type="button" class="step-btn" data-step="y" data-dir="-1" aria-label="Decrease bin depth Y">&minus;</button>
+                  <span class="step-num" id="val-bin-y">2</span>
+                  <button type="button" class="step-btn" data-step="y" data-dir="1" aria-label="Increase bin depth Y">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-label-row">
+                <label class="control-label" for="range-u">Height (U &times; 7mm)</label>
+                <span class="control-val" id="val-bin-u">4U (32.4 mm)</span>
+              </div>
+              <input type="range" id="range-u" min="2" max="10" step="1" value="4">
+            </div>
+          </div>
+
+          <div class="section-block" style="margin-top:16px;">
+            <h2 class="section-title">Internal Compartments <span id="lbl-cell-size">39.5 &times; 39.2 mm ea</span></h2>
+            <div class="stepper-grid">
+              <div class="stepper-box">
+                <div class="stepper-top"><span>X Columns</span><span>1&ndash;6</span></div>
+                <div class="stepper-controls">
+                  <button type="button" class="step-btn" data-step="divX" data-dir="-1" aria-label="Decrease X divider columns">&minus;</button>
+                  <span class="step-num" id="val-div-x">3</span>
+                  <button type="button" class="step-btn" data-step="divX" data-dir="1" aria-label="Increase X divider columns">+</button>
+                </div>
+              </div>
+              <div class="stepper-box">
+                <div class="stepper-top"><span>Y Rows</span><span>1&ndash;6</span></div>
+                <div class="stepper-controls">
+                  <button type="button" class="step-btn" data-step="divY" data-dir="-1" aria-label="Decrease Y divider rows">&minus;</button>
+                  <span class="step-num" id="val-div-y">2</span>
+                  <button type="button" class="step-btn" data-step="divY" data-dir="1" aria-label="Increase Y divider rows">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-label-row">
+                <span class="control-label" id="lbl-wall">Wall Thickness</span>
+                <span class="control-val" id="val-wall">1.2 mm</span>
+              </div>
+              <div class="pill-select" role="group" aria-labelledby="lbl-wall">
+                <button type="button" class="pill-opt" data-wall="0.8">0.8 mm</button>
+                <button type="button" class="pill-opt active" data-wall="1.2">1.2 mm</button>
+                <button type="button" class="pill-opt" data-wall="1.6">1.6 mm</button>
+                <button type="button" class="pill-opt" data-wall="2.0">2.0 mm</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-label-row">
+                <label class="control-label" for="range-floor">Floor Thickness</label>
+                <span class="control-val" id="val-floor">1.6 mm</span>
+              </div>
+              <input type="range" id="range-floor" min="1.2" max="3.0" step="0.2" value="1.6">
+            </div>
+          </div>
+
+          <div class="section-block" style="margin-top:16px;">
+            <h2 class="section-title">Ergonomic Features</h2>
+            <div class="toggle-list">
+              <label class="toggle-row" for="chk-lip">
+                <span class="toggle-text">
+                  <span class="toggle-name">Stacking Lip (+4.4 mm)</span>
+                  <span class="toggle-desc">Standard interlocking top rim for vertical bin stacking</span>
+                </span>
+                <input type="checkbox" class="switch-input" id="chk-lip" checked>
+              </label>
+
+              <label class="toggle-row" for="chk-label">
+                <span class="toggle-text">
+                  <span class="toggle-name">Label Shelf</span>
+                  <span class="toggle-desc">Angled 11mm interior ledge along back wall for 12mm tape</span>
+                </span>
+                <input type="checkbox" class="switch-input" id="chk-label" checked>
+              </label>
+
+              <label class="toggle-row" for="chk-scoop">
+                <span class="toggle-text">
+                  <span class="toggle-name">Finger Scoop</span>
+                  <span class="toggle-desc">Curved front floor ramp for easy screw &amp; nut pickup</span>
+                </span>
+                <input type="checkbox" class="switch-input" id="chk-scoop" checked>
+              </label>
+
+              <label class="toggle-row" for="chk-magnets">
+                <span class="toggle-text">
+                  <span class="toggle-name">Base Magnet Pockets (6&times;2mm)</span>
+                  <span class="toggle-desc">4 recessed corner pockets under every 42mm tapered foot</span>
+                </span>
+                <input type="checkbox" class="switch-input" id="chk-magnets">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Drawer Baseplate Controls -->
+        <div id="panel-baseplate" class="hidden" role="tabpanel" aria-labelledby="tab-baseplate">
+          <div class="section-block">
+            <h2 class="section-title">Baseplate Grid <span>42mm cells</span></h2>
+            <div class="stepper-grid">
+              <div class="stepper-box">
+                <div class="stepper-top"><span>Columns (X)</span><span id="lbl-bp-x-mm">168.0 mm</span></div>
+                <div class="stepper-controls">
+                  <button type="button" class="step-btn" data-step="bpX" data-dir="-1" aria-label="Decrease baseplate columns X">&minus;</button>
+                  <span class="step-num" id="val-bp-x">4</span>
+                  <button type="button" class="step-btn" data-step="bpX" data-dir="1" aria-label="Increase baseplate columns X">+</button>
+                </div>
+              </div>
+              <div class="stepper-box">
+                <div class="stepper-top"><span>Rows (Y)</span><span id="lbl-bp-y-mm">126.0 mm</span></div>
+                <div class="stepper-controls">
+                  <button type="button" class="step-btn" data-step="bpY" data-dir="-1" aria-label="Decrease baseplate rows Y">&minus;</button>
+                  <span class="step-num" id="val-bp-y">3</span>
+                  <button type="button" class="step-btn" data-step="bpY" data-dir="1" aria-label="Increase baseplate rows Y">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block" style="margin-top:16px;">
+            <div class="drawer-calc">
+              <div class="drawer-calc-head">
+                <span class="drawer-calc-title">Drawer Fit Calculator</span>
+                <div class="unit-toggle" role="group" aria-label="Drawer measurement units">
+                  <button type="button" class="unit-btn active" data-unit="mm">mm</button>
+                  <button type="button" class="unit-btn" data-unit="in">in</button>
+                </div>
+              </div>
+              <div class="drawer-inputs">
+                <div class="field-wrap">
+                  <label for="inp-drawer-w" id="lbl-drawer-w">Inner Width (mm)</label>
+                  <input type="number" id="inp-drawer-w" class="num-input" value="320" min="42" max="1500" step="1">
+                </div>
+                <div class="field-wrap">
+                  <label for="inp-drawer-d" id="lbl-drawer-d">Inner Depth (mm)</label>
+                  <input type="number" id="inp-drawer-d" class="num-input" value="260" min="42" max="1500" step="1">
+                </div>
+              </div>
+              <div class="drawer-result">
+                <span id="drawer-fit-summary">Max fit: 7 &times; 6 grid (26.0 mm W / 8.0 mm D gap)</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-apply-fit">Apply Fit</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block" style="margin-top:16px;">
+            <h2 class="section-title">Baseplate Spec</h2>
+            <div style="font-size:0.84rem;color:var(--ink-secondary);line-height:1.55;">
+              Open-frame skeletonized 42mm Gridfinity baseplate (<strong>4.65 mm</strong> profile height) with standard 45&deg; tapered inner rims for instant drop-in bin alignment. Prints flat on the bed with zero supports.
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Pro Maker Pack Demand-Capture Card -->
+    <section class="pro-card" aria-labelledby="pro-heading">
+      <div>
+        <div class="pro-kicker">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          Mapline Ops Pro Maker Pack &mdash; Early Access
+        </div>
+        <h2 id="pro-heading">120+ pre-tested workshop &amp; tool-drawer STL &amp; 3MF packs</h2>
+        <p>Skip measuring every wrench and battery. Get print-tested Gridfinity shadow-board organizers for your favorite shop tools plus multi-plate drawer batch export.</p>
+        <ul class="pro-list">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span><strong>Brand-fitted tool trays:</strong> Knipex pliers, Wera hex &amp; Kraftform drivers, and Milwaukee M12 battery &amp; bit caddies</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span><strong>Full-drawer kits:</strong> Pre-sliced IKEA Alex, Harbor Freight US General, and Husky chest layouts with spacer shims</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span><strong>Batch drawer layout export:</strong> Auto-split oversized baseplates to fit 180mm, 220mm, or 256mm build plates</span>
+          </li>
+        </ul>
+      </div>
+      <div class="pro-cta-panel">
+        <div class="pro-price">$19 <span>one-time early-access pack</span></div>
+        <a class="btn btn-primary" id="btn-pro-mailto" href="mailto:maplineops@gmail.com?subject=Mapline%20Ops%20Gridfinity%20Pro%20Pack%20Early%20Access&amp;body=Hi%20Mapline%20Ops%2C%0A%0AI%27d%20like%20early%20access%20to%20the%20Gridfinity%20Pro%20Maker%20Pack%20(%2419%20one-time).%0A%0AMy%203D%20printer%3A%20%0ATool%20brands%20%2F%20drawers%20I%27m%20organizing%3A%20">Request Pro Pack Access</a>
+        <div class="pro-email-fallback">
+          <span>maplineops@gmail.com</span>
+          <button type="button" class="icon-btn" id="btn-copy-email">Copy Email</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p><strong>Open Standard &amp; Local Processing:</strong> Independent browser-local tool compatible with the open-source Gridfinity 42mm modular storage standard (originally created by Zack Freedman). All 3D geometry and binary <code>.stl</code> files are generated 100% locally on your device &mdash; nothing is uploaded.</p>
+      <p><strong>Print Tolerance Note:</strong> Bins include standard <code>0.5 mm</code> XY clearance (<code>0.25 mm</code> per side) for reliable fit on 42mm baseplates. Always verify dimensions, wall line count, and printer tolerances in your slicer before printing.</p>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // =========================================================================
+    // 1. STATE & PRESETS
+    // =========================================================================
+    const PITCH = 42.0;
+    const CLEARANCE = 0.5;
+    const FOOT_H = 4.75;
+    const LIP_H = 4.4;
+    const BP_H = 4.65;
+
+    const COLORS = {
+      emerald: { r: 16, g: 163, b: 118, edge: "rgba(6, 78, 59, 0.34)" },
+      slate:   { r: 82, g: 98,  b: 120, edge: "rgba(15, 23, 42, 0.36)" },
+      amber:   { r: 234, g: 140, b: 20, edge: "rgba(120, 53, 15, 0.34)" },
+      white:   { r: 218, g: 226, b: 236, edge: "rgba(51, 65, 85, 0.34)" }
+    };
+
+    const PRESETS = {
+      "screw-cup":      { mode: "bin", x: 1, y: 1, u: 3, divX: 1, divY: 1, wall: 1.2, floor: 1.6, lip: true,  label: false, scoop: true,  magnets: true },
+      "hex-driver":     { mode: "bin", x: 2, y: 1, u: 4, divX: 1, divY: 1, wall: 1.6, floor: 2.0, lip: true,  label: true,  scoop: false, magnets: false },
+      "hardware-tray":  { mode: "bin", x: 3, y: 2, u: 4, divX: 3, divY: 2, wall: 1.2, floor: 1.6, lip: true,  label: true,  scoop: true,  magnets: false },
+      "desk-baseplate": { mode: "baseplate", bpX: 4, bpY: 3 }
+    };
+
+    const state = {
+      mode: "bin",
+      x: 3,
+      y: 2,
+      u: 4,
+      divX: 3,
+      divY: 2,
+      wall: 1.2,
+      floor: 1.6,
+      lip: true,
+      label: true,
+      scoop: true,
+      magnets: false,
+      bpX: 4,
+      bpY: 3,
+      drawerUnit: "mm",
+      drawerW: 320,
+      drawerD: 260,
+      color: "emerald",
+      wireframe: false,
+      activePreset: "hardware-tray"
+    };
+
+    const cam = {
+      yaw: -0.68,
+      pitch: 0.56,
+      zoom: 1.0,
+      view: "iso"
+    };
+
+    let currentMesh = null;
+
+    // =========================================================================
+    // 2. WATERTIGHT 2-MANIFOLD GEOMETRY BUILDER
+    // =========================================================================
+    class MeshBuilder {
+      constructor() {
+        this.coords = [];
+      }
+      addTri(ax, ay, az, bx, by, bz, cx, cy, cz) {
+        const ux = bx - ax, uy = by - ay, uz = bz - az;
+        const vx = cx - ax, vy = cy - ay, vz = cz - az;
+        const nx = uy * vz - uz * vy;
+        const ny = uz * vx - ux * vz;
+        const nz = ux * vy - uy * vx;
+        if (nx * nx + ny * ny + nz * nz < 1e-12) return;
+        this.coords.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+      }
+      addQuad(a, b, c, d) {
+        this.addTri(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+        this.addTri(a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]);
+      }
+      addRingBridge(ring0, ring1, outwardFlip) {
+        const n = ring0.length;
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          if (!outwardFlip) {
+            this.addQuad(ring0[i], ring0[j], ring1[j], ring1[i]);
+          } else {
+            this.addQuad(ring0[j], ring0[i], ring1[i], ring1[j]);
+          }
+        }
+      }
+      build() {
+        const arr = new Float32Array(this.coords);
+        const count = arr.length / 9;
+        let minX = Infinity, minY = Infinity, minZ = Infinity;
+        let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+        let vol6 = 0;
+        for (let i = 0; i < arr.length; i += 9) {
+          const x0 = arr[i], y0 = arr[i + 1], z0 = arr[i + 2];
+          const x1 = arr[i + 3], y1 = arr[i + 4], z1 = arr[i + 5];
+          const x2 = arr[i + 6], y2 = arr[i + 7], z2 = arr[i + 8];
+          if (x0 < minX) minX = x0; if (x0 > maxX) maxX = x0;
+          if (y0 < minY) minY = y0; if (y0 > maxY) maxY = y0;
+          if (z0 < minZ) minZ = z0; if (z0 > maxZ) maxZ = z0;
+          if (x1 < minX) minX = x1; if (x1 > maxX) maxX = x1;
+          if (y1 < minY) minY = y1; if (y1 > maxY) maxY = y1;
+          if (z1 < minZ) minZ = z1; if (z1 > maxZ) maxZ = z1;
+          if (x2 < minX) minX = x2; if (x2 > maxX) maxX = x2;
+          if (y2 < minY) minY = y2; if (y2 > maxY) maxY = y2;
+          if (z2 < minZ) minZ = z2; if (z2 > maxZ) maxZ = z2;
+          vol6 += x0 * (y1 * z2 - z1 * y2)
+                + y0 * (z1 * x2 - x1 * z2)
+                + z0 * (x1 * y2 - y1 * x2);
+        }
+        return {
+          tris: arr,
+          count,
+          bbox: { minX, minY, minZ, maxX, maxY, maxZ, dx: maxX - minX, dy: maxY - minY, dz: maxZ - minZ },
+          volumeMm3: vol6 / 6.0
+        };
+      }
+    }
+
+    function rectRing(x0, x1, y0, y1, z) {
+      return [
+        [x0, y0, z],
+        [x1, y0, z],
+        [x1, y1, z],
+        [x0, y1, z]
+      ];
+    }
+
+    function addCellBottomWithPockets(mb, cx, cy, halfBot, hasMagnets) {
+      const x0 = cx - halfBot, x1 = cx + halfBot;
+      const y0 = cy - halfBot, y1 = cy + halfBot;
+      if (!hasMagnets) {
+        mb.addQuad([x0, y0, 0], [x0, y1, 0], [x1, y1, 0], [x1, y0, 0]);
+        return;
+      }
+      const qCenters = [
+        [cx - halfBot * 0.5, cy - halfBot * 0.5, x0, cx, y0, cy],
+        [cx + halfBot * 0.5, cy - halfBot * 0.5, cx, x1, y0, cy],
+        [cx + halfBot * 0.5, cy + halfBot * 0.5, cx, x1, cy, y1],
+        [cx - halfBot * 0.5, cy + halfBot * 0.5, x0, cx, cy, y1]
+      ];
+      const R = 3.1;
+      const D = 2.2;
+      const SEGS = 12;
+      const t1 = 1 / 3, t2 = 2 / 3;
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      for (const [qx, qy, bx0, bx1, by0, by1] of qCenters) {
+        const innerBot = [];
+        const innerTop = [];
+        const outerPts = [];
+        for (let i = 0; i < SEGS; i++) {
+          const ang = -Math.PI / 4 + (i * 2 * Math.PI) / SEGS;
+          const ix = qx + R * Math.cos(ang);
+          const iy = qy + R * Math.sin(ang);
+          innerBot.push([ix, iy, 0]);
+          innerTop.push([ix, iy, D]);
+        }
+        outerPts.push([bx1, by0, 0], [bx1, lerp(by0, by1, t1), 0], [bx1, lerp(by0, by1, t2), 0]);
+        outerPts.push([bx1, by1, 0], [lerp(bx1, bx0, t1), by1, 0], [lerp(bx1, bx0, t2), by1, 0]);
+        outerPts.push([bx0, by1, 0], [bx0, lerp(by1, by0, t1), 0], [bx0, lerp(by1, by0, t2), 0]);
+        outerPts.push([bx0, by0, 0], [lerp(bx0, bx1, t1), by0, 0], [lerp(bx0, bx1, t2), by0, 0]);
+
+        mb.addRingBridge(outerPts, innerBot, true);
+        mb.addRingBridge(innerBot, innerTop, true);
+        for (let i = 0; i < SEGS; i++) {
+          const j = (i + 1) % SEGS;
+          mb.addTri(qx, qy, D, innerTop[j][0], innerTop[j][1], D, innerTop[i][0], innerTop[i][1], D);
+        }
+      }
+    }
+
+    function subdividedRectRing(x0, x1, y0, y1, z, perHalf) {
+      const pts = [];
+      const segs = perHalf * 2;
+      for (let i = 0; i < segs; i++) pts.push([x0 + (x1 - x0) * (i / segs), y0, z]);
+      for (let i = 0; i < segs; i++) pts.push([x1, y0 + (y1 - y0) * (i / segs), z]);
+      for (let i = 0; i < segs; i++) pts.push([x1 - (x1 - x0) * (i / segs), y1, z]);
+      for (let i = 0; i < segs; i++) pts.push([x0, y1 - (y1 - y0) * (i / segs), z]);
+      return pts;
+    }
+
+    function buildBinMesh(cfg) {
+      const mb = new MeshBuilder();
+      const gx = cfg.x, gy = cfg.y;
+      const W = gx * PITCH - CLEARANCE;
+      const D = gy * PITCH - CLEARANCE;
+      const hBody = cfg.u * 7.0;
+      const hTotal = hBody + (cfg.lip ? LIP_H : 0);
+      const xMin = -W / 2, xMax = W / 2;
+      const yMin = -D / 2, yMax = D / 2;
+
+      const footXs = [];
+      const footYs = [];
+      for (let ix = 0; ix < gx; ix++) {
+        footXs.push(xMin + ix * PITCH);
+        footXs.push(xMin + ix * PITCH + (PITCH - CLEARANCE));
+      }
+      for (let iy = 0; iy < gy; iy++) {
+        footYs.push(yMin + iy * PITCH);
+        footYs.push(yMin + iy * PITCH + (PITCH - CLEARANCE));
+      }
+
+      const halfTop = (PITCH - CLEARANCE) / 2;
+      const halfMid = 18.6;
+      const halfBot = 17.8;
+      const zStep1 = 0.8;
+      const zStep2 = 2.6;
+
+      for (let ix = 0; ix < gx; ix++) {
+        for (let iy = 0; iy < gy; iy++) {
+          const cx = xMin + ix * PITCH + halfTop;
+          const cy = yMin + iy * PITCH + halfTop;
+          if (cfg.magnets) {
+            addCellBottomWithPockets(mb, cx, cy, halfBot, true);
+            const r0 = subdividedRectRing(cx - halfBot, cx + halfBot, cy - halfBot, cy + halfBot, 0, 3);
+            const r1 = subdividedRectRing(cx - halfMid, cx + halfMid, cy - halfMid, cy + halfMid, zStep1, 3);
+            const r2 = subdividedRectRing(cx - halfMid, cx + halfMid, cy - halfMid, cy + halfMid, zStep2, 3);
+            mb.addRingBridge(r0, r1, false);
+            mb.addRingBridge(r1, r2, false);
+            const cTop = rectRing(cx - halfTop, cx + halfTop, cy - halfTop, cy + halfTop, FOOT_H);
+            for (let side = 0; side < 4; side++) {
+              const tA = cTop[side];
+              const tB = cTop[(side + 1) % 4];
+              const baseIdx = side * 6;
+              for (let k = 0; k < 6; k++) {
+                const bA = r2[(baseIdx + k) % 24];
+                const bB = r2[(baseIdx + k + 1) % 24];
+                const target = (k < 3) ? tA : tB;
+                mb.addTri(bA[0], bA[1], bA[2], bB[0], bB[1], bB[2], target[0], target[1], target[2]);
+              }
+              const bMid = r2[(baseIdx + 3) % 24];
+              mb.addTri(bMid[0], bMid[1], bMid[2], tB[0], tB[1], tB[2], tA[0], tA[1], tA[2]);
+            }
+          } else {
+            addCellBottomWithPockets(mb, cx, cy, halfBot, false);
+            const r0 = rectRing(cx - halfBot, cx + halfBot, cy - halfBot, cy + halfBot, 0);
+            const r1 = rectRing(cx - halfMid, cx + halfMid, cy - halfMid, cy + halfMid, zStep1);
+            const r2 = rectRing(cx - halfMid, cx + halfMid, cy - halfMid, cy + halfMid, zStep2);
+            const r3 = rectRing(cx - halfTop, cx + halfTop, cy - halfTop, cy + halfTop, FOOT_H);
+            mb.addRingBridge(r0, r1, false);
+            mb.addRingBridge(r1, r2, false);
+            mb.addRingBridge(r2, r3, false);
+          }
+        }
+      }
+
+      for (let i = 0; i < footXs.length - 1; i++) {
+        for (let j = 0; j < footYs.length - 1; j++) {
+          if (i % 2 === 0 && j % 2 === 0) continue;
+          const xa = footXs[i], xb = footXs[i + 1];
+          const ya = footYs[j], yb = footYs[j + 1];
+          mb.addQuad([xa, ya, FOOT_H], [xa, yb, FOOT_H], [xb, yb, FOOT_H], [xb, ya, FOOT_H]);
+        }
+      }
+
+      const wall = cfg.wall;
+      const lipBand = cfg.lip ? Math.min(wall, 0.8) : 0;
+      const divX = cfg.divX;
+      const divY = cfg.divY;
+      const divWall = Math.min(wall, 1.4);
+
+      const availW = W - 2 * wall - (divX - 1) * divWall;
+      const availD = D - 2 * wall - (divY - 1) * divWall;
+      const cw = availW / divX;
+      const cd = availD / divY;
+
+      const topXs = [xMin];
+      if (cfg.lip && lipBand < wall - 1e-4) topXs.push(xMin + lipBand);
+      for (let i = 0; i < divX; i++) {
+        const xl = xMin + wall + i * (cw + divWall);
+        topXs.push(xl, xl + cw);
+      }
+      if (cfg.lip && lipBand < wall - 1e-4) topXs.push(xMax - lipBand);
+      topXs.push(xMax);
+
+      const topYs = [yMin];
+      if (cfg.lip && lipBand < wall - 1e-4) topYs.push(yMin + lipBand);
+      for (let j = 0; j < divY; j++) {
+        const yb = yMin + wall + j * (cd + divWall);
+        topYs.push(yb, yb + cd);
+      }
+      if (cfg.lip && lipBand < wall - 1e-4) topYs.push(yMax - lipBand);
+      topYs.push(yMax);
+
+      function addVerticalWallBetween(botPts, topPts, zBot, zTop, fixedCoord, axis, outwardPos) {
+        let i = 0, j = 0;
+        const pt = (c, z) => axis === "x" ? [c, fixedCoord, z] : [fixedCoord, c, z];
+        while (i < botPts.length - 1 || j < topPts.length - 1) {
+          const advanceBot = (j === topPts.length - 1) || (i < botPts.length - 1 && botPts[i + 1] <= topPts[j + 1]);
+          if (advanceBot) {
+            const b0 = pt(botPts[i], zBot), b1 = pt(botPts[i + 1], zBot), t0 = pt(topPts[j], zTop);
+            if (outwardPos) mb.addTri(b0[0], b0[1], b0[2], b1[0], b1[1], b1[2], t0[0], t0[1], t0[2]);
+            else            mb.addTri(b1[0], b1[1], b1[2], b0[0], b0[1], b0[2], t0[0], t0[1], t0[2]);
+            i++;
+          } else {
+            const b0 = pt(botPts[i], zBot), t0 = pt(topPts[j], zTop), t1 = pt(topPts[j + 1], zTop);
+            if (outwardPos) mb.addTri(b0[0], b0[1], b0[2], t1[0], t1[1], t1[2], t0[0], t0[1], t0[2]);
+            else            mb.addTri(b0[0], b0[1], b0[2], t0[0], t0[1], t0[2], t1[0], t1[1], t1[2]);
+            j++;
+          }
+        }
+      }
+
+      addVerticalWallBetween(footXs, topXs, FOOT_H, hBody, yMin, "x", true);
+      addVerticalWallBetween(footXs, topXs, FOOT_H, hBody, yMax, "x", false);
+      addVerticalWallBetween(footYs, topYs, FOOT_H, hBody, xMax, "y", true);
+      addVerticalWallBetween(footYs, topYs, FOOT_H, hBody, xMin, "y", false);
+
+      const zFloor = Math.min(FOOT_H + cfg.floor, hBody - 2.5);
+      const lipOffset = (cfg.lip && lipBand < wall - 1e-4) ? 1 : 0;
+      const isOuterLipX = (i) => cfg.lip && (i === 0 || i === topXs.length - 2);
+      const isOuterLipY = (j) => cfg.lip && (j === 0 || j === topYs.length - 2);
+
+      for (let i = 0; i < topXs.length - 1; i++) {
+        for (let j = 0; j < topYs.length - 1; j++) {
+          const xa = topXs[i], xb = topXs[i + 1];
+          const ya = topYs[j], yb = topYs[j + 1];
+          if (cfg.lip && (isOuterLipX(i) || isOuterLipY(j))) continue;
+
+          const ci = i - lipOffset;
+          const cj = j - lipOffset;
+          const isCompX = (ci >= 1 && ci <= 2 * divX - 1 && ci % 2 === 1);
+          const isCompY = (cj >= 1 && cj <= 2 * divY - 1 && cj % 2 === 1);
+
+          if (isCompX && isCompY) {
+            addCompartmentCavity(mb, xa, xb, ya, yb, zFloor, hBody, cfg.scoop, cfg.label);
+          } else {
+            mb.addQuad([xa, ya, hBody], [xb, ya, hBody], [xb, yb, hBody], [xa, yb, hBody]);
+          }
+        }
+      }
+
+      if (cfg.lip) {
+        const bx0 = xMin + lipBand, bx1 = xMax - lipBand;
+        const by0 = yMin + lipBand, by1 = yMax - lipBand;
+
+        addVerticalWallBetween(topXs, [xMin, xMax], hBody, hTotal, yMin, "x", true);
+        addVerticalWallBetween(topXs, [xMin, xMax], hBody, hTotal, yMax, "x", false);
+        addVerticalWallBetween(topYs, [yMin, yMax], hBody, hTotal, xMax, "y", true);
+        addVerticalWallBetween(topYs, [yMin, yMax], hBody, hTotal, xMin, "y", false);
+
+        const rOuterTop = rectRing(xMin, xMax, yMin, yMax, hTotal);
+        const topRim = 0.7;
+        const maxInset = Math.min(2.4, Math.min(W, D) * 0.12);
+        const rInnerTop = rectRing(xMin + topRim, xMax - topRim, yMin + topRim, yMax - topRim, hTotal);
+        const rBevelMid = rectRing(xMin + maxInset, xMax - maxInset, yMin + maxInset, yMax - maxInset, hTotal - (maxInset - topRim));
+        const rInnerVertBot = rectRing(xMin + maxInset, xMax - maxInset, yMin + maxInset, yMax - maxInset, hBody + Math.max(0.8, maxInset - lipBand));
+
+        mb.addRingBridge(rOuterTop, rInnerTop, false);
+        mb.addRingBridge(rInnerTop, rBevelMid, false);
+        mb.addRingBridge(rBevelMid, rInnerVertBot, false);
+
+        const innerXs = topXs.slice(1, topXs.length - 1);
+        const innerYs = topYs.slice(1, topYs.length - 1);
+
+        function addSlopedInnerBridge(topA, topB, botCoords, fixedCoord, axis, flip) {
+          const ptB = (c) => axis === "x" ? [c, fixedCoord, hBody] : [fixedCoord, c, hBody];
+          const midIdx = Math.floor((botCoords.length - 1) / 2);
+          for (let k = 0; k < botCoords.length - 1; k++) {
+            const p0 = ptB(botCoords[k]);
+            const p1 = ptB(botCoords[k + 1]);
+            const tP = (k < midIdx) ? topA : topB;
+            if (!flip) mb.addTri(p0[0], p0[1], p0[2], tP[0], tP[1], tP[2], p1[0], p1[1], p1[2]);
+            else       mb.addTri(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], tP[0], tP[1], tP[2]);
+          }
+          const pM = ptB(botCoords[midIdx]);
+          if (!flip) mb.addTri(pM[0], pM[1], pM[2], topA[0], topA[1], topA[2], topB[0], topB[1], topB[2]);
+          else       mb.addTri(pM[0], pM[1], pM[2], topB[0], topB[1], topB[2], topA[0], topA[1], topA[2]);
+        }
+
+        addSlopedInnerBridge(rInnerVertBot[0], rInnerVertBot[1], innerXs, by0, "x", false);
+        addSlopedInnerBridge(rInnerVertBot[1], rInnerVertBot[2], innerYs, bx1, "y", false);
+        addSlopedInnerBridge(rInnerVertBot[3], rInnerVertBot[2], innerXs, by1, "x", true);
+        addSlopedInnerBridge(rInnerVertBot[0], rInnerVertBot[3], innerYs, bx0, "y", true);
+      }
+
+      return mb.build();
+    }
+
+    function addCompartmentCavity(mb, xa, xb, ya, yb, zFloor, hBody, hasScoop, hasLabel) {
+      const compD = yb - ya;
+      const compH = hBody - zFloor;
+      const prof = [[ya, hBody]];
+
+      const scoopR = hasScoop ? Math.min(compH * 0.65, compD * 0.36, 12.0) : 0;
+      if (scoopR >= 2.0) {
+        const segs = 5;
+        for (let s = 0; s <= segs; s++) {
+          const ang = Math.PI + (s * (Math.PI / 2)) / segs;
+          const py = ya + scoopR + scoopR * Math.cos(ang);
+          const pz = zFloor + scoopR + scoopR * Math.sin(ang);
+          if (s === 0 && Math.abs(pz - hBody) < 1e-4) continue;
+          prof.push([py, pz]);
+        }
+      } else {
+        prof.push([ya, zFloor]);
+      }
+
+      const labelD = hasLabel ? Math.min(11.0, (compD - scoopR) * 0.42) : 0;
+      const labelThick = 1.2;
+      if (labelD >= 3.5 && compH > labelD + labelThick + 2.4) {
+        const zTopLedge = hBody - 0.4;
+        const zBotLedge = zTopLedge - labelThick;
+        prof.push([yb, zFloor]);
+        prof.push([yb, zBotLedge - labelD]);
+        prof.push([yb - labelD, zBotLedge]);
+        prof.push([yb - labelD, zTopLedge]);
+        prof.push([yb, zTopLedge]);
+        prof.push([yb, hBody]);
+      } else {
+        prof.push([yb, zFloor]);
+        prof.push([yb, hBody]);
+      }
+
+      for (let k = 0; k < prof.length - 1; k++) {
+        const [y0, z0] = prof[k];
+        const [y1, z1] = prof[k + 1];
+        mb.addQuad([xa, y0, z0], [xb, y0, z0], [xb, y1, z1], [xa, y1, z1]);
+      }
+
+      const tris2D = earClip2D(prof);
+      for (const [i0, i1, i2] of tris2D) {
+        const p0 = prof[i0], p1 = prof[i1], p2 = prof[i2];
+        mb.addTri(xa, p0[0], p0[1], xa, p1[0], p1[1], xa, p2[0], p2[1]);
+        mb.addTri(xb, p0[0], p0[1], xb, p2[0], p2[1], xb, p1[0], p1[1]);
+      }
+    }
+
+    function earClip2D(poly) {
+      const idx = poly.map((_, i) => i);
+      const out = [];
+      const cross2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      const ptInTri = (p, a, b, c) => {
+        const c1 = cross2(a, b, p), c2 = cross2(b, c, p), c3 = cross2(c, a, p);
+        return c1 >= -1e-9 && c2 >= -1e-9 && c3 >= -1e-9;
+      };
+      let guard = 0;
+      while (idx.length > 3 && guard++ < 200) {
+        let clipped = false;
+        for (let i = 0; i < idx.length; i++) {
+          const iPrev = idx[(i - 1 + idx.length) % idx.length];
+          const iCurr = idx[i];
+          const iNext = idx[(i + 1) % idx.length];
+          const a = poly[iPrev], b = poly[iCurr], c = poly[iNext];
+          if (cross2(a, b, c) <= 1e-9) continue;
+          let contains = false;
+          for (let j = 0; j < idx.length; j++) {
+            const k = idx[j];
+            if (k === iPrev || k === iCurr || k === iNext) continue;
+            if (ptInTri(poly[k], a, b, c)) { contains = true; break; }
+          }
+          if (!contains) {
+            out.push([iPrev, iCurr, iNext]);
+            idx.splice(i, 1);
+            clipped = true;
+            break;
+          }
+        }
+        if (!clipped) break;
+      }
+      if (idx.length === 3) out.push([idx[0], idx[1], idx[2]]);
+      return out;
+    }
+
+    function buildBaseplateMesh(cfg) {
+      const mb = new MeshBuilder();
+      const gx = cfg.bpX, gy = cfg.bpY;
+      const W = gx * PITCH;
+      const D = gy * PITCH;
+      const xMin = -W / 2, yMin = -D / 2;
+
+      const halfCell = PITCH / 2;
+      const halfTopIn = 20.75;
+      const halfMidIn = 18.85;
+      const halfBotIn = 18.15;
+      const zBotBevel = 0.7;
+      const zTopBevel = 2.5;
+
+      for (let ix = 0; ix < gx; ix++) {
+        for (let iy = 0; iy < gy; iy++) {
+          const cx = xMin + (ix + 0.5) * PITCH;
+          const cy = yMin + (iy + 0.5) * PITCH;
+
+          const rOutTop = rectRing(cx - halfCell, cx + halfCell, cy - halfCell, cy + halfCell, BP_H);
+          const rInTop  = rectRing(cx - halfTopIn, cx + halfTopIn, cy - halfTopIn, cy + halfTopIn, BP_H);
+          const rInMid1 = rectRing(cx - halfMidIn, cx + halfMidIn, cy - halfMidIn, cy + halfMidIn, zTopBevel);
+          const rInMid0 = rectRing(cx - halfMidIn, cx + halfMidIn, cy - halfMidIn, cy + halfMidIn, zBotBevel);
+          const rInBot  = rectRing(cx - halfBotIn, cx + halfBotIn, cy - halfBotIn, cy + halfBotIn, 0);
+          const rOutBot = rectRing(cx - halfCell, cx + halfCell, cy - halfCell, cy + halfCell, 0);
+
+          mb.addRingBridge(rOutTop, rInTop, false);
+          mb.addRingBridge(rInTop, rInMid1, false);
+          mb.addRingBridge(rInMid1, rInMid0, false);
+          mb.addRingBridge(rInMid0, rInBot, false);
+          mb.addRingBridge(rInBot, rOutBot, false);
+
+          if (iy === 0)      mb.addQuad(rOutBot[0], rOutBot[1], rOutTop[1], rOutTop[0]);
+          if (ix === gx - 1) mb.addQuad(rOutBot[1], rOutBot[2], rOutTop[2], rOutTop[1]);
+          if (iy === gy - 1) mb.addQuad(rOutBot[2], rOutBot[3], rOutTop[3], rOutTop[2]);
+          if (ix === 0)      mb.addQuad(rOutBot[3], rOutBot[0], rOutTop[0], rOutTop[3]);
+        }
+      }
+      return mb.build();
+    }
+
+    // =========================================================================
+    // 3. BINARY STL ENCODER
+    // =========================================================================
+    function encodeBinarySTL(mesh, label) {
+      const count = mesh.count;
+      const buf = new ArrayBuffer(84 + count * 50);
+      const view = new DataView(buf);
+      const header = "Mapline Ops Gridfinity Configurator | " + label;
+      for (let i = 0; i < 80; i++) {
+        view.setUint8(i, i < header.length ? header.charCodeAt(i) & 0x7f : 32);
+      }
+      view.setUint32(80, count, true);
+
+      const t = mesh.tris;
+      let offset = 84;
+      for (let i = 0; i < t.length; i += 9) {
+        const x0 = t[i], y0 = t[i + 1], z0 = t[i + 2];
+        const x1 = t[i + 3], y1 = t[i + 4], z1 = t[i + 5];
+        const x2 = t[i + 6], y2 = t[i + 7], z2 = t[i + 8];
+        const ux = x1 - x0, uy = y1 - y0, uz = z1 - z0;
+        const vx = x2 - x0, vy = y2 - y0, vz = z2 - z0;
+        let nx = uy * vz - uz * vy;
+        let ny = uz * vx - ux * vz;
+        let nz = ux * vy - uy * vx;
+        const len = Math.hypot(nx, ny, nz) || 1;
+        nx /= len; ny /= len; nz /= len;
+
+        view.setFloat32(offset, nx, true);
+        view.setFloat32(offset + 4, ny, true);
+        view.setFloat32(offset + 8, nz, true);
+        view.setFloat32(offset + 12, x0, true);
+        view.setFloat32(offset + 16, y0, true);
+        view.setFloat32(offset + 20, z0, true);
+        view.setFloat32(offset + 24, x1, true);
+        view.setFloat32(offset + 28, y1, true);
+        view.setFloat32(offset + 32, z1, true);
+        view.setFloat32(offset + 36, x2, true);
+        view.setFloat32(offset + 40, y2, true);
+        view.setFloat32(offset + 44, z2, true);
+        view.setUint16(offset + 48, 0, true);
+        offset += 50;
+      }
+      return buf;
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE 3D HTML5 CANVAS RENDERER
+    // =========================================================================
+    const canvas = document.getElementById("preview-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      const stage = document.getElementById("canvas-stage");
+      const rect = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      render3D();
+    }
+
+    function render3D() {
+      if (!currentMesh) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = canvas.width / dpr;
+      const H = canvas.height / dpr;
+      ctx.clearRect(0, 0, W, H);
+
+      const bb = currentMesh.bbox;
+      const cx = (bb.minX + bb.maxX) * 0.5;
+      const cy = (bb.minY + bb.maxY) * 0.5;
+      const cz = (bb.minZ + bb.maxZ) * 0.5;
+      const maxSpan = Math.max(bb.dx, bb.dy, bb.dz * 1.4, 42);
+      const scale = (Math.min(W, H) * 0.68 / maxSpan) * cam.zoom;
+
+      const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+      const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
+      const persp = 950;
+      const camDistWorld = persp / (scale * 0.32);
+
+      function toCam(x, y, z) {
+        const dx = x - cx, dy = y - cy, dz = z - cz;
+        const rx = dx * cosY - dy * sinY;
+        const ry = dx * sinY + dy * cosY;
+        const rz = dz;
+        const camX = rx;
+        const camY = ry * sinP + rz * cosP;
+        const camZ = -ry * cosP + rz * sinP;
+        return [camX, camY, camZ];
+      }
+
+      function project(x, y, z) {
+        const c = toCam(x, y, z);
+        const f = persp / (persp - c[2] * scale * 0.32);
+        return [W * 0.5 + c[0] * scale * f, H * 0.52 - c[1] * scale * f, c[2], c[0], c[1]];
+      }
+
+      // 42mm ground reference grid at z = 0
+      ctx.save();
+      const gridHalf = Math.ceil(Math.max(bb.dx, bb.dy) / (2 * PITCH)) + 1;
+      const gridMax = gridHalf * PITCH;
+      ctx.lineWidth = 1;
+      for (let g = -gridHalf; g <= gridHalf; g++) {
+        const v = g * PITCH;
+        ctx.strokeStyle = (g === 0) ? "rgba(4, 120, 87, 0.22)" : "rgba(148, 163, 184, 0.30)";
+        const a1 = project(v, -gridMax, 0), a2 = project(v, gridMax, 0);
+        ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); ctx.stroke();
+        const b1 = project(-gridMax, v, 0), b2 = project(gridMax, v, 0);
+        ctx.beginPath(); ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke();
+      }
+
+      // Soft contact shadow under footprint on z = 0 when viewing from above
+      if (cam.pitch > 0.05) {
+        const s0 = project(bb.minX - 2, bb.minY - 2, 0);
+        const s1 = project(bb.maxX + 2, bb.minY - 2, 0);
+        const s2 = project(bb.maxX + 2, bb.maxY + 2, 0);
+        const s3 = project(bb.minX - 2, bb.maxY + 2, 0);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.07)";
+        ctx.beginPath();
+        ctx.moveTo(s0[0], s0[1] + 4);
+        ctx.lineTo(s1[0], s1[1] + 4);
+        ctx.lineTo(s2[0], s2[1] + 4);
+        ctx.lineTo(s3[0], s3[1] + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3-point CAD studio lighting in camera space (key upper-left-front, fill right, top ambient)
+      const l1x = -0.45, l1y = 0.62, l1z = 0.64;
+      const l2x = 0.65,  l2y = 0.25, l2z = 0.72;
+      const col = COLORS[state.color] || COLORS.emerald;
+      const tris = currentMesh.tris;
+      const drawList = [];
+
+      for (let i = 0; i < tris.length; i += 9) {
+        const x0 = tris[i], y0 = tris[i + 1], z0 = tris[i + 2];
+        const x1 = tris[i + 3], y1 = tris[i + 4], z1 = tris[i + 5];
+        const x2 = tris[i + 6], y2 = tris[i + 7], z2 = tris[i + 8];
+
+        const ux = x1 - x0, uy = y1 - y0, uz = z1 - z0;
+        const vx = x2 - x0, vy = y2 - y0, vz = z2 - z0;
+        let nx = uy * vz - uz * vy;
+        let ny = uz * vx - ux * vz;
+        let nz = ux * vy - uy * vx;
+        const nLen = Math.hypot(nx, ny, nz) || 1;
+        nx /= nLen; ny /= nLen; nz /= nLen;
+
+        // Transform normal to camera space
+        const rnx = nx * cosY - ny * sinY;
+        const rny = nx * sinY + ny * cosY;
+        const cnx = rnx;
+        const cny = rny * sinP + nz * cosP;
+        const cnz = -rny * cosP + nz * sinP;
+
+        const p0 = project(x0, y0, z0);
+        const p1 = project(x1, y1, z1);
+        const p2 = project(x2, y2, z2);
+
+        // Exact 3D perspective front-face test: dot(camNormal, vector_from_tri_to_camera) > 0
+        const tcx = (p0[3] + p1[3] + p2[3]) / 3;
+        const tcy = (p0[4] + p1[4] + p2[4]) / 3;
+        const tcz = (p0[2] + p1[2] + p2[2]) / 3;
+        const facing = cnx * (-tcx) + cny * (-tcy) + cnz * (camDistWorld - tcz);
+        if (!state.wireframe && facing <= 0) continue;
+
+        const d1 = Math.max(0, cnx * l1x + cny * l1y + cnz * l1z);
+        const d2 = Math.max(0, cnx * l2x + cny * l2y + cnz * l2z);
+        const topBoost = Math.max(0, nz) * 0.28;
+        const shade = Math.min(1.24, 0.56 + d1 * 0.42 + d2 * 0.20 + topBoost);
+
+        const minZ = Math.min(p0[2], p1[2], p2[2]);
+        const depth = tcz * 0.65 + minZ * 0.35;
+        drawList.push({ p0, p1, p2, depth, shade, nz });
+      }
+
+      // Painter's sort: farthest (-camZ) to nearest (+camZ)
+      drawList.sort((a, b) => a.depth - b.depth);
+
+      ctx.lineJoin = "round";
+      if (state.wireframe) {
+        ctx.strokeStyle = "rgba(4, 120, 87, 0.55)";
+        ctx.lineWidth = 0.85;
+        for (let i = 0; i < drawList.length; i++) {
+          const d = drawList[i];
+          ctx.beginPath();
+          ctx.moveTo(d.p0[0], d.p0[1]);
+          ctx.lineTo(d.p1[0], d.p1[1]);
+          ctx.lineTo(d.p2[0], d.p2[1]);
+          ctx.closePath();
+          ctx.stroke();
+        }
+      } else {
+        ctx.lineWidth = 0.6;
+        for (let i = 0; i < drawList.length; i++) {
+          const d = drawList[i];
+          const lift = d.nz > 0.7 ? 24 : 10;
+          const r = Math.min(255, Math.round(col.r * d.shade + lift));
+          const g = Math.min(255, Math.round(col.g * d.shade + lift));
+          const b = Math.min(255, Math.round(col.b * d.shade + lift));
+          ctx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
+          ctx.strokeStyle = col.edge;
+          ctx.beginPath();
+          ctx.moveTo(d.p0[0], d.p0[1]);
+          ctx.lineTo(d.p1[0], d.p1[1]);
+          ctx.lineTo(d.p2[0], d.p2[1]);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    }
+
+    let dragging = false, lastX = 0, lastY = 0;
+    const stageEl = document.getElementById("canvas-stage");
+    stageEl.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      stageEl.setPointerCapture(e.pointerId);
+    });
+    stageEl.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      cam.yaw += dx * 0.009;
+      cam.pitch = Math.max(-1.48, Math.min(1.48, cam.pitch + dy * 0.009));
+      cam.view = "custom";
+      updateViewPills();
+      render3D();
+    });
+    stageEl.addEventListener("pointerup", () => { dragging = false; });
+    stageEl.addEventListener("pointercancel", () => { dragging = false; });
+    stageEl.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 0.92 : 1.08;
+      cam.zoom = Math.max(0.45, Math.min(2.4, cam.zoom * factor));
+      render3D();
+    }, { passive: false });
+
+    // =========================================================================
+    // 5. METRICS, FILENAME & UI SYNC
+    // =========================================================================
+    function computeMetrics(mesh) {
+      const volCm3 = mesh.volumeMm3 / 1000.0;
+      const effRatio = state.mode === "baseplate" ? 0.92 : 0.72;
+      const grams = volCm3 * 1.24 * effRatio;
+      const mins = Math.round(6 + (volCm3 * effRatio) / 16.0 * 60);
+      const hrs = Math.floor(mins / 60);
+      const remMins = mins % 60;
+      const timeStr = hrs > 0 ? (hrs + "h " + String(remMins).padStart(2, "0") + "m") : (remMins + "m");
+      return { volCm3, grams, mins, timeStr };
+    }
+
+    function getFilename() {
+      if (state.mode === "baseplate") {
+        return "gridfinity-baseplate-" + state.bpX + "x" + state.bpY + ".stl";
+      }
+      const parts = ["gridfinity-bin-" + state.x + "x" + state.y + "x" + state.u + "u"];
+      if (state.divX > 1 || state.divY > 1) parts.push(state.divX + "x" + state.divY + "div");
+      if (state.lip) parts.push("lip");
+      if (state.magnets) parts.push("mag");
+      return parts.join("-") + ".stl";
+    }
+
+    function updateDrawerFitUI() {
+      const factor = state.drawerUnit === "in" ? 25.4 : 1.0;
+      const wMm = (parseFloat(document.getElementById("inp-drawer-w").value) || 0) * factor;
+      const dMm = (parseFloat(document.getElementById("inp-drawer-d").value) || 0) * factor;
+      const maxX = Math.max(1, Math.min(8, Math.floor(wMm / PITCH)));
+      const maxY = Math.max(1, Math.min(8, Math.floor(dMm / PITCH)));
+      const gapW = Math.max(0, wMm - maxX * PITCH);
+      const gapD = Math.max(0, dMm - maxY * PITCH);
+      const cappedNote = (Math.floor(wMm / PITCH) > 8 || Math.floor(dMm / PITCH) > 8) ? " (capped at 8\u00d78)" : "";
+      document.getElementById("drawer-fit-summary").textContent =
+        "Max fit: " + maxX + " \u00d7 " + maxY + " grid (" + gapW.toFixed(1) + " mm W / " + gapD.toFixed(1) + " mm D gap)" + cappedNote;
+      document.getElementById("btn-apply-fit").dataset.fitX = String(maxX);
+      document.getElementById("btn-apply-fit").dataset.fitY = String(maxY);
+    }
+
+    function updateAll() {
+      const binW = state.x * PITCH - CLEARANCE;
+      const binD = state.y * PITCH - CLEARANCE;
+      const maxDivX = Math.max(1, Math.min(6, Math.floor((binW - 2 * state.wall) / 10)));
+      const maxDivY = Math.max(1, Math.min(6, Math.floor((binD - 2 * state.wall) / 10)));
+      if (state.divX > maxDivX) state.divX = maxDivX;
+      if (state.divY > maxDivY) state.divY = maxDivY;
+
+      currentMesh = state.mode === "baseplate" ? buildBaseplateMesh(state) : buildBinMesh(state);
+      const bb = currentMesh.bbox;
+      const m = computeMetrics(currentMesh);
+
+      const isBin = state.mode === "bin";
+      document.getElementById("tab-bin").setAttribute("aria-selected", String(isBin));
+      document.getElementById("tab-baseplate").setAttribute("aria-selected", String(!isBin));
+      document.getElementById("panel-bin").classList.toggle("hidden", !isBin);
+      document.getElementById("panel-baseplate").classList.toggle("hidden", isBin);
+
+      document.getElementById("val-bin-x").textContent = String(state.x);
+      document.getElementById("val-bin-y").textContent = String(state.y);
+      document.getElementById("lbl-bin-x-mm").textContent = binW.toFixed(1) + " mm";
+      document.getElementById("lbl-bin-y-mm").textContent = binD.toFixed(1) + " mm";
+      const hTotal = state.u * 7.0 + (state.lip ? LIP_H : 0);
+      document.getElementById("val-bin-u").textContent = state.u + "U (" + hTotal.toFixed(1) + " mm)";
+      document.getElementById("range-u").value = String(state.u);
+
+      document.getElementById("val-div-x").textContent = String(state.divX);
+      document.getElementById("val-div-y").textContent = String(state.divY);
+      const divW = Math.min(state.wall, 1.4);
+      const cw = (binW - 2 * state.wall - (state.divX - 1) * divW) / state.divX;
+      const cd = (binD - 2 * state.wall - (state.divY - 1) * divW) / state.divY;
+      document.getElementById("lbl-cell-size").textContent = cw.toFixed(1) + " \u00d7 " + cd.toFixed(1) + " mm ea";
+
+      document.getElementById("val-wall").textContent = state.wall.toFixed(1) + " mm";
+      document.querySelectorAll(".pill-opt[data-wall]").forEach((btn) => {
+        btn.classList.toggle("active", Math.abs(parseFloat(btn.dataset.wall) - state.wall) < 0.01);
+      });
+      document.getElementById("val-floor").textContent = state.floor.toFixed(1) + " mm";
+      document.getElementById("range-floor").value = String(state.floor);
+
+      document.getElementById("chk-lip").checked = state.lip;
+      document.getElementById("chk-label").checked = state.label;
+      document.getElementById("chk-scoop").checked = state.scoop;
+      document.getElementById("chk-magnets").checked = state.magnets;
+
+      document.getElementById("val-bp-x").textContent = String(state.bpX);
+      document.getElementById("val-bp-y").textContent = String(state.bpY);
+      document.getElementById("lbl-bp-x-mm").textContent = (state.bpX * PITCH).toFixed(1) + " mm";
+      document.getElementById("lbl-bp-y-mm").textContent = (state.bpY * PITCH).toFixed(1) + " mm";
+
+      const bounds = {
+        x: [1, 6, state.x],
+        y: [1, 6, state.y],
+        divX: [1, maxDivX, state.divX],
+        divY: [1, maxDivY, state.divY],
+        bpX: [1, 8, state.bpX],
+        bpY: [1, 8, state.bpY]
+      };
+      document.querySelectorAll(".step-btn").forEach((btn) => {
+        const key = btn.dataset.step;
+        const dir = parseInt(btn.dataset.dir, 10);
+        const [mn, mx, cur] = bounds[key];
+        btn.disabled = (dir < 0 && cur <= mn) || (dir > 0 && cur >= mx);
+      });
+
+      const dzStr = bb.dz < 10 ? bb.dz.toFixed(2) : bb.dz.toFixed(1);
+      document.getElementById("dim-readout").textContent =
+        bb.dx.toFixed(1) + " \u00d7 " + bb.dy.toFixed(1) + " \u00d7 " + dzStr + " mm";
+      document.getElementById("kpi-dims").textContent = bb.dx.toFixed(1) + " \u00d7 " + bb.dy.toFixed(1);
+      document.getElementById("kpi-height").textContent = isBin
+        ? (dzStr + " mm tall (" + state.u + "U" + (state.lip ? " + lip" : "") + ")")
+        : (dzStr + " mm open frame (" + state.bpX + "\u00d7" + state.bpY + ")");
+      document.getElementById("kpi-weight").textContent = m.grams.toFixed(1) + " g";
+      document.getElementById("kpi-volume").textContent = m.volCm3.toFixed(1) + " cm\u00b3 solid mesh";
+      document.getElementById("kpi-time").textContent = m.timeStr;
+      document.getElementById("kpi-tris").textContent = currentMesh.count.toLocaleString() + " tris";
+
+      document.getElementById("export-filename").textContent = getFilename();
+      document.getElementById("export-badge-text").textContent = isBin ? "42mm standard · 0.5mm bin clearance included" : "42mm standard · 4.65mm open-frame profile · prints flat";
+
+      document.querySelectorAll(".preset-chip").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.preset === state.activePreset);
+      });
+
+      window.__GRIDFINITY_DEBUG__ = {
+        state: Object.assign({}, state),
+        bbox: bb,
+        count: currentMesh.count,
+        volumeCm3: m.volCm3,
+        filamentGrams: m.grams,
+        printMinutes: m.mins,
+        filename: getFilename()
+      };
+
+      render3D();
+    }
+
+    function updateViewPills() {
+      document.querySelectorAll(".view-btn[data-view]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === cam.view);
+      });
+    }
+
+    function setCameraView(view) {
+      cam.view = view;
+      cam.zoom = 1.0;
+      if (view === "iso")    { cam.yaw = -0.68; cam.pitch = 0.56; }
+      if (view === "top")    { cam.yaw = 0.0;   cam.pitch = 1.46; }
+      if (view === "front")  { cam.yaw = 0.0;   cam.pitch = 0.08; }
+      if (view === "bottom") { cam.yaw = -0.68; cam.pitch = -0.82; }
+      updateViewPills();
+      render3D();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      document.getElementById("sr-status").textContent = msg;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function buildShareHash() {
+      const p = new URLSearchParams();
+      p.set("mode", state.mode);
+      if (state.mode === "bin") {
+        p.set("x", state.x); p.set("y", state.y); p.set("u", state.u);
+        p.set("dx", state.divX); p.set("dy", state.divY);
+        p.set("w", state.wall); p.set("f", state.floor);
+        p.set("lip", state.lip ? "1" : "0");
+        p.set("lbl", state.label ? "1" : "0");
+        p.set("scp", state.scoop ? "1" : "0");
+        p.set("mag", state.magnets ? "1" : "0");
+      } else {
+        p.set("bpx", state.bpX); p.set("bpy", state.bpY);
+      }
+      return "#?" + p.toString();
+    }
+
+    function loadFromHash() {
+      const h = window.location.hash || "";
+      if (!h.startsWith("#?")) return;
+      const p = new URLSearchParams(h.slice(2));
+      const mode = p.get("mode");
+      if (mode === "bin" || mode === "baseplate") {
+        state.mode = mode;
+        state.activePreset = null;
+      }
+      const clampInt = (k, mn, mx, def) => {
+        const v = parseInt(p.get(k), 10);
+        return Number.isFinite(v) ? Math.max(mn, Math.min(mx, v)) : def;
+      };
+      if (state.mode === "bin") {
+        state.x = clampInt("x", 1, 6, state.x);
+        state.y = clampInt("y", 1, 6, state.y);
+        state.u = clampInt("u", 2, 10, state.u);
+        state.divX = clampInt("dx", 1, 6, state.divX);
+        state.divY = clampInt("dy", 1, 6, state.divY);
+        const w = parseFloat(p.get("w"));
+        if ([0.8, 1.2, 1.6, 2.0].includes(w)) state.wall = w;
+        const f = parseFloat(p.get("f"));
+        if (Number.isFinite(f) && f >= 1.2 && f <= 3.0) state.floor = Math.round(f * 5) / 5;
+        if (p.has("lip")) state.lip = p.get("lip") === "1";
+        if (p.has("lbl")) state.label = p.get("lbl") === "1";
+        if (p.has("scp")) state.scoop = p.get("scp") === "1";
+        if (p.has("mag")) state.magnets = p.get("mag") === "1";
+      } else {
+        state.bpX = clampInt("bpx", 1, 8, state.bpX);
+        state.bpY = clampInt("bpy", 1, 8, state.bpY);
+      }
+    }
+
+    // Event wiring
+    document.getElementById("tab-bin").addEventListener("click", () => {
+      state.mode = "bin";
+      state.activePreset = null;
+      updateAll();
+    });
+    document.getElementById("tab-baseplate").addEventListener("click", () => {
+      state.mode = "baseplate";
+      state.activePreset = null;
+      updateAll();
+    });
+
+    document.querySelectorAll(".preset-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.preset;
+        const pre = PRESETS[key];
+        if (!pre) return;
+        Object.assign(state, pre);
+        state.activePreset = key;
+        setCameraView("iso");
+        updateAll();
+        showToast("Loaded preset: " + btn.textContent);
+      });
+    });
+
+    document.querySelectorAll(".step-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.step;
+        const dir = parseInt(btn.dataset.dir, 10);
+        state[key] += dir;
+        state.activePreset = null;
+        updateAll();
+      });
+    });
+
+    document.getElementById("range-u").addEventListener("input", (e) => {
+      state.u = parseInt(e.target.value, 10);
+      state.activePreset = null;
+      updateAll();
+    });
+    document.getElementById("range-floor").addEventListener("input", (e) => {
+      state.floor = parseFloat(e.target.value);
+      state.activePreset = null;
+      updateAll();
+    });
+
+    document.querySelectorAll(".pill-opt[data-wall]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.wall = parseFloat(btn.dataset.wall);
+        state.activePreset = null;
+        updateAll();
+      });
+    });
+
+    ["chk-lip", "chk-label", "chk-scoop", "chk-magnets"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", (e) => {
+        const map = { "chk-lip": "lip", "chk-label": "label", "chk-scoop": "scoop", "chk-magnets": "magnets" };
+        state[map[id]] = e.target.checked;
+        state.activePreset = null;
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll(".view-btn[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => setCameraView(btn.dataset.view));
+    });
+    document.getElementById("btn-reset-cam").addEventListener("click", () => setCameraView("iso"));
+    document.getElementById("btn-zoom-in").addEventListener("click", () => {
+      cam.zoom = Math.min(2.4, cam.zoom * 1.16);
+      render3D();
+    });
+    document.getElementById("btn-zoom-out").addEventListener("click", () => {
+      cam.zoom = Math.max(0.45, cam.zoom / 1.16);
+      render3D();
+    });
+    document.getElementById("btn-wireframe").addEventListener("click", (e) => {
+      state.wireframe = !state.wireframe;
+      e.currentTarget.classList.toggle("active", state.wireframe);
+      e.currentTarget.setAttribute("aria-pressed", String(state.wireframe));
+      render3D();
+    });
+    document.querySelectorAll(".swatch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.color = btn.dataset.color;
+        document.querySelectorAll(".swatch-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        render3D();
+      });
+    });
+
+    document.querySelectorAll(".unit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextUnit = btn.dataset.unit;
+        if (nextUnit === state.drawerUnit) return;
+        const wEl = document.getElementById("inp-drawer-w");
+        const dEl = document.getElementById("inp-drawer-d");
+        const wVal = parseFloat(wEl.value) || 0;
+        const dVal = parseFloat(dEl.value) || 0;
+        if (nextUnit === "in") {
+          wEl.value = (wVal / 25.4).toFixed(1);
+          dEl.value = (dVal / 25.4).toFixed(1);
+          wEl.step = "0.1"; dEl.step = "0.1";
+          document.getElementById("lbl-drawer-w").textContent = "Inner Width (in)";
+          document.getElementById("lbl-drawer-d").textContent = "Inner Depth (in)";
+        } else {
+          wEl.value = Math.round(wVal * 25.4);
+          dEl.value = Math.round(dVal * 25.4);
+          wEl.step = "1"; dEl.step = "1";
+          document.getElementById("lbl-drawer-w").textContent = "Inner Width (mm)";
+          document.getElementById("lbl-drawer-d").textContent = "Inner Depth (mm)";
+        }
+        state.drawerUnit = nextUnit;
+        document.querySelectorAll(".unit-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        updateDrawerFitUI();
+      });
+    });
+    document.getElementById("inp-drawer-w").addEventListener("input", updateDrawerFitUI);
+    document.getElementById("inp-drawer-d").addEventListener("input", updateDrawerFitUI);
+    document.getElementById("btn-apply-fit").addEventListener("click", (e) => {
+      state.bpX = parseInt(e.currentTarget.dataset.fitX, 10) || 4;
+      state.bpY = parseInt(e.currentTarget.dataset.fitY, 10) || 3;
+      state.activePreset = null;
+      updateAll();
+      showToast("Applied " + state.bpX + "\u00d7" + state.bpY + " baseplate fit");
+    });
+
+    document.getElementById("btn-export-stl").addEventListener("click", () => {
+      const filename = getFilename();
+      const buf = encodeBinarySTL(currentMesh, filename);
+      const blob = new Blob([buf], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Downloaded " + filename + " (" + (buf.byteLength / 1024).toFixed(1) + " KB)");
+    });
+
+    document.getElementById("btn-share-link").addEventListener("click", async () => {
+      const hash = buildShareHash();
+      window.history.replaceState(null, "", hash);
+      const fullUrl = window.location.href;
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        showToast("Shareable config link copied!");
+      } catch (err) {
+        showToast("URL updated with your config!");
+      }
+    });
+
+    document.getElementById("btn-copy-email").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("maplineops@gmail.com");
+        showToast("Copied maplineops@gmail.com");
+      } catch (err) {
+        showToast("Email: maplineops@gmail.com");
+      }
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("hashchange", () => {
+      loadFromHash();
+      updateAll();
+    });
+
+    // WAI-ARIA tablist keyboard navigation
+    const tabEls = [document.getElementById("tab-bin"), document.getElementById("tab-baseplate")];
+    tabEls.forEach((tab, idx) => {
+      tab.addEventListener("keydown", (e) => {
+        let next = null;
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") next = tabEls[(idx + 1) % 2];
+        if (e.key === "Home") next = tabEls[0];
+        if (e.key === "End") next = tabEls[1];
+        if (next) {
+          e.preventDefault();
+          next.focus();
+          next.click();
+        }
+      });
+    });
+
+    loadFromHash();
+    updateDrawerFitUI();
+    updateAll();
+    resizeCanvas();
+  })();
+  </script>
+</body>
+</html>
