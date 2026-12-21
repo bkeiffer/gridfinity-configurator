@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gridfinity Baseplates Explained: Skeleton vs. Magnet vs. Weighted &amp; Splitting Across a 220&ndash;256mm Build Plate | Mapline Ops</title>
+  <meta name="description" content="Compare Gridfinity skeleton, magnet, and weighted baseplates, see exact max grid sizes for Bambu, Prusa, and Ender build plates, and split large drawers into clean printable tiles.">
+  <link rel="canonical" href="https://maplineops-gridfinity.pages.dev/guides/gridfinity-baseplate-types-and-bed-tiling/">
+  <meta property="og:title" content="Gridfinity Baseplates Explained: Skeleton vs. Magnet vs. Weighted &amp; Bed Tiling">
+  <meta property="og:description" content="Choose the right 42mm baseplate style and split large workshop drawers across 180mm, 220mm, 250mm, and 256mm 3D printer beds.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://maplineops-gridfinity.pages.dev/guides/gridfinity-baseplate-types-and-bed-tiling/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23047857'%3E%3Crect width='24' height='24' rx='6'/%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='white'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='white'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='white'/%3E%3Cpath d='M14 17h6M17 14v6' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/guides/guides.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Gridfinity Baseplates Explained: Skeleton vs. Magnet vs. Weighted & Splitting Across a 220–256mm Build Plate",
+    "description": "Comparison of Gridfinity baseplate styles and practical build-plate tiling math for Bambu Lab, Prusa, Creality, and Voron printers.",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": { "@type": "Organization", "name": "Mapline Ops" },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Mapline Ops",
+      "url": "https://maplineops-gridfinity.pages.dev/"
+    },
+    "mainEntityOfPage": "https://maplineops-gridfinity.pages.dev/guides/gridfinity-baseplate-types-and-bed-tiling/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is the largest Gridfinity baseplate that fits on a 256 x 256 mm Bambu bed?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Mathematically, a 6 x 6 Gridfinity baseplate is 252 x 252 mm, leaving 4 mm total margin on a 256 x 256 mm Bambu X1C, P1S, or A1 bed. On X1C and P1S printers, however, the front-left filament cutter exclusion zone often interferes with 252 mm prints unless disabled, so 5 x 5 (210 x 210 mm) or 6 x 5 (252 x 210 mm) is the stress-free daily limit."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the largest Gridfinity baseplate for a 220 x 220 mm Ender 3 or K1 bed?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A 5 x 5 Gridfinity baseplate measures 210 x 210 mm, leaving 10 mm of margin (5 mm per side) on a 220 x 220 mm build plate."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which Gridfinity baseplate style should I print for drawers?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For enclosed drawers, an open-frame skeleton baseplate (4.65 mm tall) is almost always the best choice: it uses a fraction of the filament, prints fast, never wastes magnets underneath bins that gravity already holds in place, and gives you maximum vertical drawer clearance."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to guide</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-lockup" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 17.5h7"></path>
+            <path d="M17.5 14v7"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Mapline Ops</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-product">Gridfinity Configurator</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary">
+        <a class="nav-link" href="/guides/">Guides</a>
+        <a class="nav-cta" href="/">Open Configurator &rarr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="article-shell">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Configurator</a>
+      <span aria-hidden="true">/</span>
+      <a href="/guides/">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Baseplate Types &amp; Bed Tiling</span>
+    </nav>
+
+    <div class="article-layout">
+      <article class="article-main">
+        <header class="article-header">
+          <span class="eyebrow">Baseplates &amp; Tiling</span>
+          <h1>Gridfinity Baseplates Explained: Skeleton vs. Magnet vs. Weighted &amp; Splitting Across a 220&ndash;256mm Build Plate</h1>
+          <p class="article-lead">Choosing the wrong baseplate style can triple your filament cost and print time without improving bin retention. Here is how the three Gridfinity baseplate designs compare, what actually fits on common 3D printer beds, and how to split a full drawer into clean printable tiles.</p>
+          <div class="article-meta">
+            <span>Updated Dec 21, 2026</span>
+            <span>7 min read</span>
+            <span>Open-Frame Height: 4.65 mm</span>
+          </div>
+        </header>
+
+        <h2 id="three-types">1. Skeleton vs. Magnet vs. Weighted Baseplates</h2>
+        <p>Every Gridfinity baseplate shares the same top 42&nbsp;mm stepped bevel profile so any standard bin drops right in. What changes underneath is height, filament weight, and retention:</p>
+
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Comparison of Gridfinity baseplate types">
+          <table>
+            <thead>
+              <tr>
+                <th>Baseplate Type</th>
+                <th>Typical Height</th>
+                <th>Best Use Case</th>
+                <th>Pros</th>
+                <th>Trade-Offs</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Skeleton (Open-Frame)</strong></td>
+                <td class="num">4.65 mm</td>
+                <td>Enclosed desk &amp; tool drawers</td>
+                <td>Lowest filament use, fastest print, preserves max vertical drawer clearance, zero magnet cost.</td>
+                <td>No magnetic snap; tiles rely on drawer walls or tape to stay put.</td>
+              </tr>
+              <tr>
+                <td><strong>Magnet Baseplate</strong></td>
+                <td class="num">~7.0 mm</td>
+                <td>Open workbenches, mobile carts, light bins</td>
+                <td>Accepts 6&times;2&nbsp;mm neodymium magnets so lightweight 1&times;1 bins snap firmly into place.</td>
+                <td>Requires 4 magnets per cell (100 magnets for a 5&times;5 plate) plus careful polarity checks and glue/press-fit.</td>
+              </tr>
+              <tr>
+                <td><strong>Weighted Baseplate</strong></td>
+                <td class="num">~7.0&ndash;9.0 mm</td>
+                <td>Desktop caddies &amp; free-standing tool stations</td>
+                <td>Includes recesses for steel washers, pennies, or M3 screws so the base stays anchored when lifting a bin.</td>
+                <td>Heaviest filament usage; unnecessary inside drawers where walls already capture the grid.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-tip">
+          <strong>What the Mapline Ops Configurator generates:</strong> In <strong>Drawer Baseplate</strong> mode, the <a href="/">Mapline Ops Gridfinity Configurator</a> generates watertight <strong>open-frame skeleton baseplates</strong> at the standard <code>4.65 mm</code> height with full 42.0&nbsp;mm stepped bevel pockets (<code>20.75 mm</code> top inner half-width tapering to <code>18.15 mm</code> at the floor). For drawers, skeleton baseplates are the sweet spot for speed and filament economy.
+        </div>
+
+        <h2 id="bed-size-table">2. Max Single-Piece Baseplate by 3D Printer Build Plate</h2>
+        <p>Because each baseplate cell is exactly <code>42.0 &times; 42.0 mm</code>, your printer&rsquo;s usable X/Y build volume dictates the largest single tile you can print flat on the bed:</p>
+
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Max Gridfinity baseplate size by printer build plate">
+          <table>
+            <thead>
+              <tr>
+                <th>Printer Model</th>
+                <th>Build Plate (X &times; Y)</th>
+                <th>Math Max Grid</th>
+                <th>Tile Size (mm)</th>
+                <th>Edge Margin (X / Y)</th>
+                <th>Practical Daily Max</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Bambu Lab A1 Mini</strong></td>
+                <td class="num">180 &times; 180 mm</td>
+                <td class="num">4 &times; 4</td>
+                <td class="num">168 &times; 168 mm</td>
+                <td class="num">12 / 12 mm</td>
+                <td class="num">4 &times; 4</td>
+              </tr>
+              <tr>
+                <td><strong>Creality Ender 3 / K1 / K1C</strong></td>
+                <td class="num">220 &times; 220 mm</td>
+                <td class="num">5 &times; 5</td>
+                <td class="num">210 &times; 210 mm</td>
+                <td class="num">10 / 10 mm</td>
+                <td class="num">5 &times; 5</td>
+              </tr>
+              <tr>
+                <td><strong>Prusa MK4 / MK4S / MK3S+</strong></td>
+                <td class="num">250 &times; 210 mm</td>
+                <td class="num">5 &times; 5</td>
+                <td class="num">210 &times; 210 mm</td>
+                <td class="num">40 / 0 mm</td>
+                <td class="num">5 &times; 4 (zero Y-margin on 5&times;5)</td>
+              </tr>
+              <tr>
+                <td><strong>Prusa CORE One</strong></td>
+                <td class="num">250 &times; 220 mm</td>
+                <td class="num">5 &times; 5</td>
+                <td class="num">210 &times; 210 mm</td>
+                <td class="num">40 / 10 mm</td>
+                <td class="num">5 &times; 5</td>
+              </tr>
+              <tr>
+                <td><strong>Bambu Lab X1C / P1S / A1</strong></td>
+                <td class="num">256 &times; 256 mm</td>
+                <td class="num">6 &times; 6</td>
+                <td class="num">252 &times; 252 mm</td>
+                <td class="num">4 / 4 mm</td>
+                <td class="num">5 &times; 5 or 6 &times; 5*</td>
+              </tr>
+              <tr>
+                <td><strong>Voron 2.4 300 / K1 Max</strong></td>
+                <td class="num">300 &times; 300 mm</td>
+                <td class="num">7 &times; 7</td>
+                <td class="num">294 &times; 294 mm</td>
+                <td class="num">6 / 6 mm</td>
+                <td class="num">7 &times; 7</td>
+              </tr>
+              <tr>
+                <td><strong>Voron 2.4 350</strong></td>
+                <td class="num">350 &times; 350 mm</td>
+                <td class="num">8 &times; 8</td>
+                <td class="num">336 &times; 336 mm</td>
+                <td class="num">14 / 14 mm</td>
+                <td class="num">8 &times; 8</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><small>*On Bambu X1C and P1S printers, the front-left filament cutter exclusion zone (~18 &times; 28&nbsp;mm) and front purge line overlap a full <code>6 &times; 6</code> (<code>252 &times; 252 mm</code>) plate unless you disable the exclusion zone in your machine profile. Dropping to <code>5 &times; 5</code> or <code>6 &times; 5</code> avoids bed-edge collisions completely.</small></p>
+
+        <h2 id="splitting-strategy">3. How to Split a Large Drawer into Clean Tiles</h2>
+        <p>When a drawer needs more cells than your build plate can print in one piece, split along whole 42&nbsp;mm cell boundaries so every tile keeps clean, rigid outer walls:</p>
+        <ol>
+          <li><strong>Balance tile sizes instead of printing tiny 1-row slivers.</strong> A 6-column drawer split as <code>3 + 3</code> is far more rigid (and warps less) than <code>5 + 1</code>.</li>
+          <li><strong>Example 1 &mdash; IKEA Alex narrow drawer (6 &times; 12) on a 220&ndash;256&nbsp;mm bed:</strong> Split width into <code>3 + 3</code> and depth into <code>4 + 4 + 4</code> &rarr; print <strong>six identical <code>3 &times; 4</code> tiles</strong> (<code>126 &times; 168 mm</code> each). Every tile uses the exact same STL file, fits easily away from bed edges, and resists corner warping.</li>
+          <li><strong>Example 2 &mdash; US General full-width drawer (13 &times; 11) on a 256&nbsp;mm bed:</strong> Split width as <code>5 + 4 + 4</code> and depth as <code>4 + 4 + 3</code> &rarr; only three distinct STLs (<code>5 &times; 4</code>, <code>4 &times; 4</code>, and <code>5 &times; 3</code> / <code>4 &times; 3</code>), all comfortably under <code>210 mm</code>.</li>
+          <li><strong>Bridge seams with bins:</strong> Whenever possible, place a <code>2 &times; 2</code> or <code>3 &times; 1</code> bin straddling the seam between two adjacent baseplate tiles. The bin&rsquo;s tapered feet mechanically lock the tiles together with zero glue or clips required.</li>
+        </ol>
+
+        <h2 id="warping-tips">4. Preventing Baseplate Warping &amp; Seam Gaps</h2>
+        <p>Thin <code>4.65 mm</code> open-frame grids have lots of perimeter length and very little vertical mass, making corner lift the #1 print failure:</p>
+        <ul>
+          <li><strong>Wash your PEI plate with dish soap and warm water</strong> before large baseplate runs; isopropyl alcohol alone smears skin oils across the corners.</li>
+          <li><strong>Turn off auxiliary part-cooling fans</strong> (especially on Bambu P1S/X1C) for the first 3&ndash;5 layers when printing PLA, and keep enclosure doors cracked open to avoid heat creep.</li>
+          <li><strong>Keep tiles at <code>5 &times; 5</code> or smaller</strong> if you see corner lift on PETG or ABS &mdash; smaller tiles pull far less thermal shrinkage stress across the bed.</li>
+          <li><strong>Use 2&ndash;3 wall loops and 100% solid perimeters</strong> rather than sparse infill; at 4.65&nbsp;mm height, baseplate ribs are narrow enough that concentric/perimeter walls print faster and stiffer than zigzag infill.</li>
+        </ul>
+
+        <h2 id="faq">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>What is the largest Gridfinity baseplate that fits on a 256 &times; 256 mm Bambu bed?</summary>
+            <p>Mathematically <code>6 &times; 6</code> (<code>252 &times; 252 mm</code>) fits with 4&nbsp;mm margin, but on X1C and P1S printers the front-left cutter exclusion zone makes <code>5 &times; 5</code> (<code>210 &times; 210 mm</code>) or <code>6 &times; 5</code> the hassle-free choice.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Do adjacent Gridfinity baseplate tiles need clips or glue to stay aligned?</summary>
+            <p>Usually no. Inside a fitted drawer, placing multi-unit bins (like <code>2 &times; 1</code> or <code>3 &times; 2</code>) across the seam locks neighboring tiles together automatically. Add two small strips of double-sided tape underneath if your drawer has extra slack.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I put magnetic bins on a non-magnetic skeleton baseplate?</summary>
+            <p>Yes. Bins with recessed <code>6 &times; 2 mm</code> corner magnet pockets sit identically on open-frame skeleton baseplates &mdash; the pockets simply stay empty or hover over the open drawer floor while the tapered feet register cleanly in the 42&nbsp;mm frame.</p>
+          </details>
+        </div>
+
+        <nav class="related-guides" aria-label="Related guides">
+          <h2>Next in the Gridfinity Series</h2>
+          <div class="related-grid">
+            <a class="related-link" href="/guides/gridfinity-drawer-sizing-42mm-grid-math/">
+              <strong>Drawer Sizing &amp; 42mm Math &rarr;</strong>
+              <span>Calculate your exact full-grid and half-unit counts first.</span>
+            </a>
+            <a class="related-link" href="/guides/gridfinity-stl-openscad-slicer-settings/">
+              <strong>STL, OpenSCAD &amp; Slicer Settings &rarr;</strong>
+              <span>Dial in wall loops, layer height, and elephant&rsquo;s-foot compensation.</span>
+            </a>
+          </div>
+        </nav>
+      </article>
+
+      <aside class="article-sidebar" aria-label="Guide navigation and configurator">
+        <div class="toc-card">
+          <div class="toc-title">On this page</div>
+          <ul class="toc-list">
+            <li><a href="#three-types">1. Skeleton vs. Magnet vs. Weighted</a></li>
+            <li><a href="#bed-size-table">2. Max Grid by Printer Bed</a></li>
+            <li><a href="#splitting-strategy">3. Splitting Large Drawers</a></li>
+            <li><a href="#warping-tips">4. Preventing Corner Warp</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-cta">
+          <h3>Export clean baseplate tiles</h3>
+          <p>Generate <code>1 &times; 1</code> up to <code>8 &times; 8</code> open-frame 42&nbsp;mm baseplate STLs in one click with live filament and print-time estimates.</p>
+          <a class="btn-primary" href="/">Open Configurator &rarr;</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Mapline Ops &middot; Gridfinity 42mm Configurator</strong>
+        <p>Independent open-source (MIT) browser tool compatible with Zack Freedman&rsquo;s open Gridfinity 42mm modular storage standard. All 3D geometry and binary <code>.stl</code> files are generated 100% locally in your browser &mdash; nothing is uploaded.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/">Configurator</a>
+        <a href="/guides/">All Guides</a>
+        <a href="/guides/gridfinity-drawer-sizing-42mm-grid-math/">Drawer Sizing Math</a>
+        <a href="/guides/gridfinity-baseplate-types-and-bed-tiling/">Baseplate Types &amp; Tiling</a>
+        <a href="/guides/gridfinity-bin-dimensions-height-units-tolerances/">Bin Dimensions &amp; 7mm Units</a>
+        <a href="/guides/gridfinity-stl-openscad-slicer-settings/">STL, OpenSCAD &amp; Slicer</a>
+      </div>
+    </div>
+  </footer>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a8f2760e55694acf82147fdd117466b2"}'></script>
+</body>
+</html>

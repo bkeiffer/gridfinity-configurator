@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gridfinity Drawer Sizing Guide: 42mm Grid Math, Half-Units &amp; Spacer Fill | Mapline Ops</title>
+  <meta name="description" content="Exact 42mm Gridfinity drawer sizing formulas, 21mm half-unit rules, spacer fill strategies, and worked interior fit tables for IKEA Alex, US General, and Husky drawers.">
+  <link rel="canonical" href="https://maplineops-gridfinity.pages.dev/guides/gridfinity-drawer-sizing-42mm-grid-math/">
+  <meta property="og:title" content="Gridfinity Drawer Sizing Guide: 42mm Grid Math, Half-Units &amp; Spacer Fill">
+  <meta property="og:description" content="Calculate how many 42mm Gridfinity units fit your drawer, handle leftover gaps cleanly, and verify fit before printing your first baseplate.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://maplineops-gridfinity.pages.dev/guides/gridfinity-drawer-sizing-42mm-grid-math/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23047857'%3E%3Crect width='24' height='24' rx='6'/%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='white'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='white'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='white'/%3E%3Cpath d='M14 17h6M17 14v6' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/guides/guides.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Gridfinity Drawer Sizing Guide: 42mm Grid Math, Half-Units & Spacer Fill",
+    "description": "Exact 42mm Gridfinity drawer sizing formulas, 21mm half-unit rules, spacer fill strategies, and worked interior fit tables for popular drawers.",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": { "@type": "Organization", "name": "Mapline Ops" },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Mapline Ops",
+      "url": "https://maplineops-gridfinity.pages.dev/"
+    },
+    "mainEntityOfPage": "https://maplineops-gridfinity.pages.dev/guides/gridfinity-drawer-sizing-42mm-grid-math/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do you calculate how many Gridfinity units fit in a drawer?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Measure the narrowest interior width and depth in millimeters (accounting for drawer slides, tapered walls, or front hardware), then divide each by 42.0 mm and round down to the nearest whole number. The remainder is your leftover gap."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How many Gridfinity units fit in an IKEA Alex drawer?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A standard 36 cm IKEA Alex drawer (approx. 292 x 522 mm interior) fits a 6 x 12 full 42 mm grid (252 x 504 mm) with 40 mm width and 18 mm depth remaining. A wide 67 cm Alex drawer (approx. 602 x 428 mm interior) fits a 14 x 10 grid (588 x 420 mm) with 14 mm width and 8 mm depth remaining. Always measure your specific unit before printing."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I use 21 mm half-grid units or side spacers?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use simple printed spacers when your leftover gap is under 21 mm, or even up to 30 mm if you want every bin to stay interchangeable across drawers. Only introduce 21 mm half-grid columns when the gap is between 21 mm and 41 mm and you have a specific narrow item (like drill bits, tweezers, or hex keys) that benefits from a 20.5 mm wide bin."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to guide</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-lockup" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 17.5h7"></path>
+            <path d="M17.5 14v7"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Mapline Ops</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-product">Gridfinity Configurator</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary">
+        <a class="nav-link" href="/guides/">Guides</a>
+        <a class="nav-cta" href="/">Open Configurator &rarr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="article-shell">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Configurator</a>
+      <span aria-hidden="true">/</span>
+      <a href="/guides/">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Drawer Sizing &amp; 42mm Grid Math</span>
+    </nav>
+
+    <div class="article-layout">
+      <article class="article-main">
+        <header class="article-header">
+          <span class="eyebrow">Drawer Planning</span>
+          <h1>Gridfinity Drawer Sizing Guide: 42mm Grid Math, Half-Units &amp; Spacer Fill</h1>
+          <p class="article-lead">The fastest way to waste half a spool of PLA is measuring a drawer once at the top rim and printing baseplates that bind at the bottom corners. Here is the exact 42&nbsp;mm grid math, how to handle leftover millimeter gaps, and worked fit tables for common desk and shop drawers.</p>
+          <div class="article-meta">
+            <span>Updated Dec 21, 2026</span>
+            <span>6 min read</span>
+            <span>Standard: 42.0 mm Gridfinity</span>
+          </div>
+        </header>
+
+        <div class="spec-strip">
+          <div class="spec-chip">
+            <span class="spec-chip-label">Grid Pitch</span>
+            <span class="spec-chip-value">42.0 mm</span>
+            <span class="spec-chip-note">1U baseplate cell</span>
+          </div>
+          <div class="spec-chip">
+            <span class="spec-chip-label">Half-Unit Pitch</span>
+            <span class="spec-chip-value">21.0 mm</span>
+            <span class="spec-chip-note">Optional narrow strip</span>
+          </div>
+          <div class="spec-chip">
+            <span class="spec-chip-label">Baseplate Height</span>
+            <span class="spec-chip-value">4.65 mm</span>
+            <span class="spec-chip-note">Open-frame skeleton</span>
+          </div>
+          <div class="spec-chip">
+            <span class="spec-chip-label">Vertical Clear Rule</span>
+            <span class="spec-chip-value">H &minus; 2 mm</span>
+            <span class="spec-chip-note">Minimum top clearance</span>
+          </div>
+        </div>
+
+        <h2 id="measure-drawer">1. Measure the Real Interior Envelope First</h2>
+        <p>Before touching a calculator, measure your drawer in <strong>millimeters</strong> at the <em>tightest</em> points, not just across the middle:</p>
+        <ul>
+          <li><strong>Width (X):</strong> Measure at the front, middle, and back along the drawer floor. Metal tool chests (US General, Husky, Craftsman) often have welded corner gussets or rolled side flanges that steal 3&ndash;6&nbsp;mm at the bottom.</li>
+          <li><strong>Depth (Y):</strong> Measure from the inside face of the front panel (including screw heads or pull bolts) to the inside face of the back wall.</li>
+          <li><strong>Usable Height (Z):</strong> Measure from the drawer floor to the lowest obstruction above it &mdash; usually the bottom edge of the drawer frame above, a lock bar, or the lip of the cabinet opening. Subtract at least <code>2.0 mm</code> so tall bins never snag when sliding shut.</li>
+        </ul>
+
+        <div class="callout callout-warn">
+          <strong>Watch for tapered drawers and drawer liners:</strong> Thin foam toolbox liners compress unevenly and add 1.5&ndash;3&nbsp;mm to the floor height. If you print Gridfinity baseplates, remove squishy liners first (or keep them only if your baseplate tiles don&rsquo;t need to sit dead-flat).
+        </div>
+
+        <h2 id="grid-math">2. The Exact 42mm Grid Math Formula</h2>
+        <p>Zack Freedman&rsquo;s open Gridfinity standard uses a strict <code>42.0 mm &times; 42.0 mm</code> cell pitch for baseplates. Because bins already include <code>0.5 mm</code> of built-in XY clearance (making a 1&times;1 bin <code>41.5 &times; 41.5 mm</code>), your drawer fit calculation uses the exact <code>42.0 mm</code> baseplate multiple:</p>
+
+        <div class="formula-box">
+          <strong>Grid X</strong> = floor(Inner Width mm &divide; 42.0)<br>
+          <strong>Grid Y</strong> = floor(Inner Depth mm &divide; 42.0)<br>
+          <strong>Leftover Width Gap</strong> = Inner Width mm &minus; (Grid X &times; 42.0)<br>
+          <strong>Leftover Depth Gap</strong> = Inner Depth mm &minus; (Grid Y &times; 42.0)
+        </div>
+
+        <p><strong>Worked example (standard desk pencil drawer, 320 &times; 260&nbsp;mm):</strong></p>
+        <ul>
+          <li><code>floor(320 &divide; 42) = 7</code> columns &rarr; <code>7 &times; 42 = 294.0 mm</code> used, leaving <strong>26.0&nbsp;mm</strong> width gap.</li>
+          <li><code>floor(260 &divide; 42) = 6</code> rows &rarr; <code>6 &times; 42 = 252.0 mm</code> used, leaving <strong>8.0&nbsp;mm</strong> depth gap.</li>
+          <li>You can enter <code>320</code> and <code>260</code> directly into the <strong>Drawer Fit Calculator</strong> inside the <a href="/">Mapline Ops Gridfinity Configurator</a> (under the <strong>Drawer Baseplate</strong> tab, in either <code>mm</code> or <code>in</code>) and click <strong>Apply Fit</strong> to set the grid automatically. Note that single baseplate tiles in the configurator cap at <code>8 &times; 8</code> (<code>336 &times; 336 mm</code>), so wider drawers are split into two or more tiles.</li>
+        </ul>
+
+        <h2 id="popular-drawers">3. Worked Fit Table for Popular Drawers</h2>
+        <p>Manufacturing tolerances vary by production year, so treat these as planning baselines and always confirm with a tape measure or caliper before slicing.</p>
+
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Popular drawer Gridfinity fit table">
+          <table>
+            <thead>
+              <tr>
+                <th>Drawer Model (Approx. Interior)</th>
+                <th>Interior (W &times; D)</th>
+                <th>Full 42mm Grid</th>
+                <th>Grid Footprint</th>
+                <th>Leftover Gap (W / D)</th>
+                <th>With 21mm Half-Unit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>IKEA Alex</strong> (36 cm narrow unit)</td>
+                <td class="num">292 &times; 522 mm</td>
+                <td class="num">6 &times; 12</td>
+                <td class="num">252 &times; 504 mm</td>
+                <td class="num">40.0 / 18.0 mm</td>
+                <td class="num">6.5 &times; 12 (19 / 18 mm)</td>
+              </tr>
+              <tr>
+                <td><strong>IKEA Alex</strong> (67 cm wide unit)</td>
+                <td class="num">602 &times; 428 mm</td>
+                <td class="num">14 &times; 10</td>
+                <td class="num">588 &times; 420 mm</td>
+                <td class="num">14.0 / 8.0 mm</td>
+                <td class="num">14 &times; 10 (no half fits)</td>
+              </tr>
+              <tr>
+                <td><strong>US General 5-Drawer Cart</strong> (small top)</td>
+                <td class="num">263 &times; 495 mm</td>
+                <td class="num">6 &times; 11</td>
+                <td class="num">252 &times; 462 mm</td>
+                <td class="num">11.0 / 33.0 mm</td>
+                <td class="num">6 &times; 11.5 (11 / 12 mm)</td>
+              </tr>
+              <tr>
+                <td><strong>US General 5-Drawer Cart</strong> (full-width)</td>
+                <td class="num">584 &times; 495 mm</td>
+                <td class="num">13 &times; 11</td>
+                <td class="num">546 &times; 462 mm</td>
+                <td class="num">38.0 / 33.0 mm</td>
+                <td class="num">13.5 &times; 11.5 (17 / 12 mm)</td>
+              </tr>
+              <tr>
+                <td><strong>Husky 46&quot; Mobile Workbench</strong> (wide top)</td>
+                <td class="num">1054 &times; 394 mm</td>
+                <td class="num">25 &times; 9</td>
+                <td class="num">1050 &times; 378 mm</td>
+                <td class="num">4.0 / 16.0 mm</td>
+                <td class="num">25 &times; 9 (no half fits)</td>
+              </tr>
+              <tr>
+                <td><strong>Office Desk Pencil Drawer</strong> (typical)</td>
+                <td class="num">320 &times; 260 mm</td>
+                <td class="num">7 &times; 6</td>
+                <td class="num">294 &times; 252 mm</td>
+                <td class="num">26.0 / 8.0 mm</td>
+                <td class="num">7.5 &times; 6 (5 / 8 mm)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="half-units-vs-spacers">4. Half-Units (21mm) vs. Spacer Fill</h2>
+        <p>Every drawer leaves a remainder between <code>0</code> and <code>41.9 mm</code> on each axis. Here is the practical decision rule:</p>
+        <ul>
+          <li><strong>Gap under 4&nbsp;mm:</strong> Leave it alone. A 1&ndash;3&nbsp;mm gap makes dropping tiles in and pulling them out effortless without bowing the plastic.</li>
+          <li><strong>Gap between 4&nbsp;mm and 20.9&nbsp;mm:</strong> Push the grid to the front-left corner (where your hand reaches most often) and use a simple printed spacer bar, a strip of 3&ndash;5&nbsp;mm EVA foam, or double-sided carpet tape at the back so the baseplate doesn&rsquo;t slide when you slam the drawer.</li>
+          <li><strong>Gap between 21.0&nbsp;mm and 41.9&nbsp;mm:</strong> You have two good options:
+            <ol>
+              <li><strong>Keep it pure 42&nbsp;mm + open trough:</strong> A 35&ndash;40&nbsp;mm gap along the right edge of an IKEA Alex or US General drawer makes a surprisingly useful loose channel for long rulers, pens, calipers, or pry bars that don&rsquo;t fit standard bins anyway.</li>
+              <li><strong>Add a 21&nbsp;mm half-grid strip:</strong> Worth it only if you need dedicated narrow bins (<code>20.5 mm</code> outer width) for micro screwdrivers, router bits, or SMD component strips. Remember that half-width bins won&rsquo;t drop cleanly into full 42&nbsp;mm pockets unless you print a half-grid baseplate strip.</li>
+            </ol>
+          </li>
+        </ul>
+
+        <h2 id="height-clearance">5. Checking Vertical Drawer Clearance</h2>
+        <p>Gridfinity bin height is measured in <strong>7&nbsp;mm units (U)</strong>, and the standard stacking lip adds <code>4.4 mm</code> on top. When a bin sits inside a baseplate, its tapered foot nests into the baseplate pocket, so the installed height above the drawer floor is close to the bin&rsquo;s total height (within ~0.1&ndash;0.3&nbsp;mm depending on baseplate type):</p>
+        <ul>
+          <li><strong>40&nbsp;mm shallow desk drawer:</strong> Fits up to <code>4U</code> with stacking lip (<code>32.4 mm</code>) or <code>5U</code> without lip (<code>35.0 mm</code>). A <code>5U</code> bin with lip (<code>39.4 mm</code>) leaves only <code>0.6 mm</code> &mdash; too tight if a screwdriver handle pokes above the rim.</li>
+          <li><strong>55&nbsp;mm US General shallow tool drawer:</strong> Fits <code>6U</code> with lip (<code>46.4 mm</code>) comfortably, or <code>7U</code> without lip (<code>49.0 mm</code>).</li>
+          <li><strong>70&nbsp;mm IKEA Alex narrow drawer:</strong> Fits <code>8U</code> with lip (<code>60.4 mm</code>) or <code>9U</code> without lip (<code>63.0 mm</code>).</li>
+        </ul>
+        <p>Need exact heights for every U-value? See our <a href="/guides/gridfinity-bin-dimensions-height-units-tolerances/">Gridfinity Bin Dimensions &amp; 7mm Height Units Guide</a>.</p>
+
+        <h2 id="faq">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>How do you calculate how many Gridfinity units fit in a drawer?</summary>
+            <p>Measure the narrowest interior width and depth in millimeters (checking around slides, corner welds, and handle screws), divide each by <code>42.0 mm</code>, and round down with <code>floor()</code>. The remainder is your leftover gap.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How many Gridfinity units fit in an IKEA Alex drawer?</summary>
+            <p>A narrow 36&nbsp;cm IKEA Alex drawer (~292 &times; 522&nbsp;mm interior) fits <strong>6 &times; 12</strong> full 42&nbsp;mm units (252 &times; 504&nbsp;mm) with 40&nbsp;mm width and 18&nbsp;mm depth remaining. A wide 67&nbsp;cm Alex drawer (~602 &times; 428&nbsp;mm interior) fits <strong>14 &times; 10</strong> units (588 &times; 420&nbsp;mm). Always verify your specific drawer before slicing.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Do I need to add extra clearance to my drawer measurement for Gridfinity bins?</summary>
+            <p>No extra bin-to-bin clearance is needed because Gridfinity bins already subtract <code>0.5 mm</code> (<code>0.25 mm</code> per side) from the 42&nbsp;mm pitch. However, leave at least <code>1&ndash;2 mm</code> total wiggle room between your outer baseplate edges and the drawer walls so the grid drops in without binding.</p>
+          </details>
+        </div>
+
+        <nav class="related-guides" aria-label="Related guides">
+          <h2>Next in the Gridfinity Series</h2>
+          <div class="related-grid">
+            <a class="related-link" href="/guides/gridfinity-baseplate-types-and-bed-tiling/">
+              <strong>Baseplate Types &amp; Bed Tiling &rarr;</strong>
+              <span>Split a 6&times;12 or 14&times;10 drawer across a 220&ndash;256&nbsp;mm build plate.</span>
+            </a>
+            <a class="related-link" href="/guides/gridfinity-bin-dimensions-height-units-tolerances/">
+              <strong>Bin Dimensions &amp; 7mm Units &rarr;</strong>
+              <span>Check exact U-heights, stacking lips, and interior compartment sizes.</span>
+            </a>
+          </div>
+        </nav>
+      </article>
+
+      <aside class="article-sidebar" aria-label="Guide navigation and configurator">
+        <div class="toc-card">
+          <div class="toc-title">On this page</div>
+          <ul class="toc-list">
+            <li><a href="#measure-drawer">1. Measure Interior Envelope</a></li>
+            <li><a href="#grid-math">2. Exact 42mm Grid Math</a></li>
+            <li><a href="#popular-drawers">3. Popular Drawer Fit Table</a></li>
+            <li><a href="#half-units-vs-spacers">4. Half-Units vs. Spacers</a></li>
+            <li><a href="#height-clearance">5. Vertical Height Clearance</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-cta">
+          <h3>Calculate your drawer fit live</h3>
+          <p>Switch to <strong>Drawer Baseplate</strong> mode, enter your drawer&rsquo;s inner width &amp; depth in <code>mm</code> or <code>in</code>, and export a watertight STL in seconds.</p>
+          <a class="btn-primary" href="/">Open Configurator &rarr;</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Mapline Ops &middot; Gridfinity 42mm Configurator</strong>
+        <p>Independent open-source (MIT) browser tool compatible with Zack Freedman&rsquo;s open Gridfinity 42mm modular storage standard. All 3D geometry and binary <code>.stl</code> files are generated 100% locally in your browser &mdash; nothing is uploaded.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/">Configurator</a>
+        <a href="/guides/">All Guides</a>
+        <a href="/guides/gridfinity-drawer-sizing-42mm-grid-math/">Drawer Sizing Math</a>
+        <a href="/guides/gridfinity-baseplate-types-and-bed-tiling/">Baseplate Types &amp; Tiling</a>
+        <a href="/guides/gridfinity-bin-dimensions-height-units-tolerances/">Bin Dimensions &amp; 7mm Units</a>
+        <a href="/guides/gridfinity-stl-openscad-slicer-settings/">STL, OpenSCAD &amp; Slicer</a>
+      </div>
+    </div>
+  </footer>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a8f2760e55694acf82147fdd117466b2"}'></script>
+</body>
+</html>

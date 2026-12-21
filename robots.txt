@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://maplineops-gridfinity.pages.dev/sitemap.xml
